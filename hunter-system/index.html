@@ -106,7 +106,8 @@ try { state = L.importState(localStorage.getItem(LS) || ''); } catch {}
 const fresh = !state;
 if (!state) state = L.newState(new Date());
 let tab = ['status', 'quests', 'gates', 'gear', 'progress', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'quests';
-let dbRef = null, writing = false, pendingWrite = false, resetArm = false;
+let dbRef = null, writing = false, pendingWrite = false, resetArm = false, importArm = false;
+const baseRev = state.rev || 0; // версия локальной копии на момент открытия
 
 // ---------- Сохранение ----------
 function prune(s) {
@@ -116,6 +117,7 @@ function prune(s) {
 }
 function save() {
   state.savedAt = Date.now();
+  state.rev = (state.rev || 0) + 1;
   prune(state);
   try { localStorage.setItem(LS, L.exportState(state)); } catch {}
   pushDb();
@@ -128,7 +130,8 @@ async function pushDb() {
   writing = false;
   if (pendingWrite) { pendingWrite = false; pushDb(); }
 }
-let dbStarting = false;
+let dbStarting = false, dbTries = 0;
+const retryDb = () => { if (++dbTries < 8) setTimeout(initDb, 5000); };
 async function initDb() {
   const c = window.claude;
   if (!c?.use || dbStarting || dbRef) return;
@@ -140,19 +143,19 @@ async function initDb() {
     if (!id) return;
     const ref = db.doc('data/users/' + id + '/main');
     const snap = await Promise.race([ref.get(), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 10000))]);
-    if (snap.exists) {
-      const remote = L.importState(snap.data().json);
-      if (remote && (remote.savedAt || 0) > (state.savedAt || 0)) {
-        state = remote;
-        try { localStorage.setItem(LS, L.exportState(state)); } catch {}
-        tick(); render();
-      }
-    } else if (snap.metadata && snap.metadata.fromCache) {
-      return; // не знаем, что сохранено — не перезаписываем
-    }
+    if (snap.metadata && snap.metadata.fromCache) { retryDb(); return; } // не знаем, что в облаке — не трогаем
+    const remote = snap.exists ? L.importState(snap.data().json) : null;
     dbRef = ref;
-    if (!snap.exists || (state.savedAt || 0) > (snap.data()?.savedAt || 0)) pushDb();
-  } catch {} finally { dbStarting = false; }
+    if (remote && L.pickNewer({ rev: baseRev }, remote) === 'remote') {
+      state = remote;
+      try { localStorage.setItem(LS, L.exportState(state)); } catch {}
+      const r = L.rollover(state, new Date());
+      if (r.state !== state) { state = r.state; save(); }
+      render();
+    } else {
+      pushDb();
+    }
+  } catch { retryDb(); } finally { dbStarting = false; }
 }
 
 // ---------- Системные окна ----------
@@ -402,6 +405,9 @@ document.addEventListener('click', async ev => {
   if (act === 'import') {
     const s = L.importState($('#imp').value.trim());
     if (!s) { toast('Ошибка', 'Это не похоже на данные Системы.'); return; }
+    if ((s.totalXp < state.totalXp) && !importArm) { importArm = true; toast('Внимание', `В копии уровень ${s.level}, сейчас ${state.level}. Нажми «Восстановить» ещё раз, чтобы заменить.`); return; }
+    importArm = false;
+    s.rev = Math.max(s.rev || 0, state.rev || 0);
     state = s; save(); tick(); render(); toast('Восстановлено', `Уровень ${state.level}.`);
   }
   if (act === 'reset') {

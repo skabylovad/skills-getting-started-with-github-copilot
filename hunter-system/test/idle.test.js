@@ -78,9 +78,9 @@ test('upgrade gear costs and fails without funds', () => {
 test('allocate spends a point', () => {
   const s = L.newState(T0);
   assert.equal(L.allocate(s, 'str').ok, false);
-  s.points = 1;
+  s.level = 2; s.points = 3;
   const r = L.allocate(s, 'str');
-  assert.equal(r.state.alloc.str, 1); assert.equal(r.state.points, 0);
+  assert.equal(r.state.alloc.str, 1); assert.equal(r.state.points, 2);
 });
 
 test('setGate switches gate and collects first', () => {

@@ -41,7 +41,7 @@ test('completing all quests clears the day once', () => {
 });
 
 test('xp crossing threshold levels up with 3 points', () => {
-  let s = L.newState(MON); s.xp = 80;
+  let s = L.newState(MON); s.xp = 80; s.totalXp = 80;
   const r = L.toggleQuest(s, KEY, 'fin', MON);
   assert.equal(r.state.level, 2); assert.equal(r.state.xp, 10); assert.equal(r.state.points, 3);
   assert.ok(r.events.some(e => e.type === 'level'));

@@ -52,7 +52,7 @@ export function newState(now) {
   const key = dayKey(now);
   const each = v => Object.fromEntries(STATS.map(k => [k, v]));
   return {
-    v: 1, level: 1, xp: 0, gold: 0, mana: 0, points: 0,
+    v: 1, rev: 0, level: 1, xp: 0, totalXp: 0, gold: 0, mana: 0, points: 0,
     stats: each(1), alloc: each(0), lastTrained: each(key),
     streak: 0, best: 0,
     templates: DEFAULT_TEMPLATES.map(t => ({ ...t })),
@@ -68,7 +68,7 @@ export function questsForDay(state, key) {
   const wd = keyToDate(key).getDay();
   const qs = state.templates.filter(t => !t.raid || state.bjjDays.includes(wd)).map(t => ({ ...t }));
   if (wd === 1) qs.push({ ...WEIGH });
-  if (state.penalty) qs.push({ ...PENALTY });
+  if (state.penalty || state.days[key]?.done?.penalty) qs.push({ ...PENALTY });
   return qs;
 }
 
@@ -76,18 +76,22 @@ export function questsForDay(state, key) {
 
 const clone = s => structuredClone(s);
 
+export function levelFromTotal(total) {
+  let level = 1, xp = Math.max(0, total);
+  while (xp >= xpToNext(level)) { xp -= xpToNext(level); level += 1; }
+  return { level, xp };
+}
+
+const spentPoints = s => STATS.reduce((a, k) => a + s.alloc[k], 0);
+
+// Уровень и очки всегда выводятся из общего опыта — отмена задания честно откатывает их.
 function addXp(s, amount, events) {
-  const rankBefore = rankFor(s.level);
-  s.xp += amount;
-  while (s.xp >= xpToNext(s.level)) {
-    s.xp -= xpToNext(s.level);
-    s.level += 1;
-    s.points += 3;
-    events.push({ type: 'level', level: s.level });
-  }
-  if (s.xp < 0) s.xp = 0;
-  const rank = rankFor(s.level);
-  if (rank !== rankBefore) events.push({ type: 'rank', rank });
+  const before = s.level;
+  s.totalXp = Math.max(0, s.totalXp + amount);
+  Object.assign(s, levelFromTotal(s.totalXp));
+  s.points = 3 * (s.level - 1) - spentPoints(s);
+  for (let l = before + 1; l <= s.level; l++) events.push({ type: 'level', level: l });
+  if (s.level > before && rankFor(s.level) !== rankFor(before)) events.push({ type: 'rank', rank: rankFor(s.level) });
 }
 
 export function toggleQuest(state, key, questId, now, value) {
@@ -96,18 +100,21 @@ export function toggleQuest(state, key, questId, now, value) {
   const quest = questsForDay(s, key).find(q => q.id === questId)
     || (questId === 'penalty' && state.days[key]?.done?.penalty ? PENALTY : null);
   if (!quest) return { state, events };
+  s.days ||= {};
   const day = s.days[key] ||= { done: {}, cleared: false };
   const prev = day.done[questId];
 
   if (prev) {
-    s.xp = Math.max(0, s.xp - prev.xp);
+    addXp(s, -prev.xp, []);
+    if (prev.record) { addXp(s, -prev.record.xp, []); s.stats.end = Math.max(1, s.stats.end - 1); }
+    if (prev.prevWeights) s.weights = prev.prevWeights;
     s.gold = Math.max(0, s.gold - prev.gold);
     s.mana = Math.max(0, s.mana - prev.mana);
     s.stats[prev.stat] = Math.max(1, s.stats[prev.stat] - prev.gain);
     if (prev.penalty) s.penalty = true;
     delete day.done[questId];
     if (day.cleared && day.clearGrant) {
-      s.xp = Math.max(0, s.xp - day.clearGrant.xp);
+      addXp(s, -day.clearGrant.xp, []);
       s.streak = day.clearGrant.streakBefore;
       s.best = day.clearGrant.bestBefore;
       day.cleared = false; delete day.clearGrant;
@@ -131,7 +138,11 @@ export function toggleQuest(state, key, questId, now, value) {
   s.lastTrained[quest.stat] = key;
   events.push({ type: 'xp', questId, xp: grant.xp, stat: quest.stat });
   addXp(s, grant.xp, events);
-  if (quest.weigh) applyWeight(s, key, Number(value), events);
+  if (quest.weigh) {
+    grant.prevWeights = structuredClone(s.weights);
+    const rec = applyWeight(s, key, Number(value), events);
+    if (rec) grant.record = rec;
+  }
 
   const required = questsForDay(s, key).filter(q => !q.optional);
   if (!day.cleared && required.every(q => day.done[q.id])) {
@@ -238,7 +249,7 @@ export function upgradeGear(state, slot) {
 export function allocate(state, stat) {
   if (state.points < 1 || !STATS.includes(stat)) return { state, ok: false };
   const s = clone(state);
-  s.points -= 1; s.alloc[stat] += 1;
+  s.alloc[stat] += 1; s.points = 3 * (s.level - 1) - spentPoints(s);
   return { state: s, ok: true };
 }
 
@@ -252,7 +263,9 @@ function applyWeight(s, key, kg, events) {
     s.stats.end += 1;
     events.push({ type: 'record', kg, drop: Math.round((min - kg) * 10) / 10 });
     addXp(s, 100, events);
+    return { xp: 100 };
   }
+  return null;
 }
 
 export function logWeight(state, key, kg) {
@@ -264,14 +277,38 @@ export function logWeight(state, key, kg) {
 
 export const exportState = state => JSON.stringify(state);
 
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+
+function valid(o) {
+  for (const k of ['rev', 'level', 'xp', 'totalXp', 'gold', 'mana', 'points', 'streak', 'best', 'lastCollect', 'savedAt'])
+    if (k in o && !isNum(o[k])) return false;
+  for (const k of ['stats', 'alloc', 'gear'])
+    if (k in o && (!isObj(o[k]) || !Object.values(o[k]).every(isNum))) return false;
+  for (const k of ['lastDay', 'gate', 'startedAt']) if (k in o && typeof o[k] !== 'string') return false;
+  if ('days' in o && (!isObj(o.days) || !Object.values(o.days).every(d => isObj(d) && isObj(d.done)))) return false;
+  if ('weights' in o && (!Array.isArray(o.weights) || !o.weights.every(w => isObj(w) && typeof w.key === 'string' && isNum(w.kg)))) return false;
+  if ('templates' in o && (!Array.isArray(o.templates) || !o.templates.every(t => isObj(t) && typeof t.title === 'string' && typeof t.id === 'string' && STATS.includes(t.stat) && isNum(t.xp)))) return false;
+  if ('bjjDays' in o && (!Array.isArray(o.bjjDays) || !o.bjjDays.every(isNum))) return false;
+  return true;
+}
+
 export function importState(json) {
   let obj;
   try { obj = typeof json === 'string' ? JSON.parse(json) : json; } catch { return null; }
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj) || typeof obj.v !== 'number') return null;
+  if (!isObj(obj) || !isNum(obj.v) || !valid(obj)) return null;
   const base = newState(new Date());
   const out = { ...base, ...obj };
   for (const k of ['stats', 'alloc', 'lastTrained', 'gear']) out[k] = { ...base[k], ...(obj[k] || {}) };
-  for (const k of ['templates', 'bjjDays', 'weights']) if (!Array.isArray(out[k])) out[k] = base[k];
-  if (!out.days || typeof out.days !== 'object') out.days = {};
+  if (!isNum(obj.totalXp)) {
+    let t = out.xp;
+    for (let l = 1; l < out.level; l++) t += xpToNext(l);
+    out.totalXp = t;
+  }
+  Object.assign(out, levelFromTotal(out.totalXp));
+  out.points = 3 * (out.level - 1) - spentPoints(out);
   return out;
 }
+
+// Какая копия свежее: облачная побеждает, если локальная не менялась после неё.
+export const pickNewer = (local, remote) => ((remote?.rev || 0) >= (local?.rev || 0) ? 'remote' : 'local');
