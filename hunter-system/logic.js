@@ -168,7 +168,7 @@ export function rollover(state, now) {
 // ---- Idle-фарм, сила, снаряжение ----
 
 export const GATES = [
-  { id: 'E', name: 'Врата E: Заброшенный тоннель', req: 10, gold: 20, mana: 1 },
+  { id: 'E', name: 'Врата E: Заброшенный тоннель', req: 4, gold: 20, mana: 1 },
   { id: 'D', name: 'Врата D: Затопленные склады', req: 40, gold: 60, mana: 3 },
   { id: 'C', name: 'Врата C: Каменный лабиринт', req: 100, gold: 150, mana: 8 },
   { id: 'B', name: 'Врата B: Ледяная крепость', req: 220, gold: 350, mana: 18 },

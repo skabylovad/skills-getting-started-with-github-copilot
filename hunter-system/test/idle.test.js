@@ -50,8 +50,13 @@ test('rate capped at 1.5x', () => {
   assert.equal(p.gold, Math.floor(20 * 2 * 1.5));
 });
 
+test('fresh hunter farms E gate at full rate', () => {
+  const s = L.newState(T0);
+  assert.equal(L.pendingLoot(s, new Date(T0.getTime() + H)).rate, 1);
+});
+
 test('collect adds loot and resets timer', () => {
-  const s = L.newState(T0); s.stats.str = 7; // power 10 = req → rate 1
+  const s = L.newState(T0); // power 4 = E req → rate 1
   const t = new Date(T0.getTime() + 3 * H);
   const r = L.collect(s, t);
   assert.equal(r.state.gold, 60); assert.equal(r.state.mana, 3);
@@ -79,7 +84,7 @@ test('allocate spends a point', () => {
 });
 
 test('setGate switches gate and collects first', () => {
-  const s = L.newState(T0); s.stats.str = 7;
+  const s = L.newState(T0);
   const r = L.setGate(s, 'D', new Date(T0.getTime() + H));
   assert.equal(r.state.gate, 'D'); assert.equal(r.state.gold, 20);
 });

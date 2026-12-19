@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Система</title>
+<meta name="claude:search" content="Личная игра-трекер саморазвития: реальные ежедневные квесты по спорту, борьбе, финансам и английскому дают опыт, уровни и ранги охотника. Охотник фармит Врата в фоне, его сила зависит от реальных дел. Тёмный интерфейс в стиле системных окон RPG, idle-игра, трекер привычек и веса.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05070d;--panel:#0b1324;--line:#1d3a66;--ink:#e6efff;--dim:#8ea3c7;--sys:#4fb3ff;--glow:0 0 18px rgba(79,179,255,.45);--gold:#ffd166;--mana:#9b8cff;--bad:#ff5c7a;--ok:#5be3a6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#0d1d3a 0%,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.disp{font-family:"Russo One",Inter,sans-serif;font-weight:400;letter-spacing:.02em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0f1c35;padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--sys);outline-offset:2px}
+button.pri{background:linear-gradient(180deg,#1e6fd9,#1452a8);border-color:#4fb3ff;box-shadow:var(--glow);font-weight:700}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+input,select,textarea{font-size:16px;background:#08101f;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+.wrap{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 24px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.badge{flex:none;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:28px "Russo One";border:2px solid var(--sys);box-shadow:var(--glow);background:#081428}
+.top .lv{flex:1}
+.top .lv b{font:20px "Russo One"}
+.bar{height:10px;border-radius:6px;background:#0d1a30;border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1e6fd9,#7fd0ff);box-shadow:var(--glow);transition:width .5s}
+.money{display:flex;flex-direction:column;align-items:flex-end;font-weight:700;font-size:14px}
+.g{color:var(--gold)}.m{color:var(--mana)}.dim{color:var(--dim)}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.win{background:linear-gradient(180deg,rgba(14,28,56,.92),rgba(8,16,32,.92));border:1px solid var(--sys);border-radius:14px;box-shadow:var(--glow),inset 0 0 24px rgba(79,179,255,.08);padding:16px;margin-bottom:14px}
+.win>h2{font-size:15px;color:var(--sys);text-align:center;margin:-4px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.q{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(29,58,102,.6)}
+.q:last-child{border-bottom:0}
+.chk{flex:none;width:44px;height:44px;border-radius:10px;border:2px solid var(--sys);background:transparent;display:grid;place-items:center;padding:0;font-size:22px;color:var(--ok)}
+.q.done .chk{background:rgba(91,227,166,.15);border-color:var(--ok)}
+.q.done .qt{text-decoration:line-through;color:var(--dim)}
+.q .qt{font-weight:600}
+.q small{display:block;color:var(--dim);font-size:13px}
+.q input{width:110px}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(29,58,102,.5)}
+.stat:last-child{border-bottom:0}
+.stat b{font:20px "Russo One"}
+.big{font:40px/1 "Russo One";color:var(--sys);text-shadow:var(--glow)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.hero svg{width:100%;height:auto;max-height:260px}
+.gate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(29,58,102,.5)}
+.gate:last-child{border-bottom:0}
+.gate .r{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:18px "Russo One";border:2px solid currentColor}
+.gate.cur{background:rgba(79,179,255,.08);border-radius:10px;padding-inline:8px}
+.portal{display:block;margin:0 auto;width:min(260px,70vw);height:auto}
+.portal .sw{transform-origin:100px 100px;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.portal .sw{animation:none}.bar i{transition:none}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal span{aspect-ratio:1;border-radius:6px;background:#0d1a30;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--dim)}
+.cal .c{background:rgba(91,227,166,.25);border-color:var(--ok);color:var(--ink)}
+.cal .x{background:rgba(255,92,122,.15);border-color:rgba(255,92,122,.5)}
+.cal .t{outline:2px solid var(--sys)}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(5,9,18,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;background:none;border-radius:0;font-size:12px;color:var(--dim);padding:8px 2px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:22px;height:22px}
+nav button[aria-current=page]{color:var(--sys);text-shadow:var(--glow)}
+#toasts{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,420px);z-index:10;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(8,18,38,.97);border:1px solid var(--sys);box-shadow:var(--glow);border-radius:12px;padding:10px 14px;animation:pop .25s ease-out}
+.toast b{display:block;color:var(--sys);font:13px "Russo One"}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
+.tpl{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;gap:8px;padding:10px 0;border-bottom:1px solid rgba(29,58,102,.5)}
+.tpl .full{grid-column:1/-1}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+textarea{width:100%;min-height:90px}
+.note{font-size:13px;color:var(--dim)}
+.chart{width:100%;height:180px;display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="top"></header>
+  <main id="view"><p class="dim">Загрузка Системы…</p></main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<nav id="nav" aria-label="Разделы">
+  <button data-tab="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg>Статус</button>
+  <button data-tab="quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></svg>Квесты</button>
+  <button data-tab="gates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="7" ry="9"/><ellipse cx="12" cy="12" rx="3" ry="5"/></svg>Врата</button>
+  <button data-tab="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6-9 9H5v-6z"/><path d="m4 20 3-3"/></svg>Снаряж.</button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16"/><path d="m5 15 4-5 4 3 6-7"/></svg>Прогресс</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Настр.</button>
+</nav>
+
+<script type="module">
+import * as L from './logic.js';
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const LS = 'hunter-system-v1';
+const RANK_COLORS = { E: '#8ea3c7', D: '#5be3a6', C: '#4fb3ff', B: '#9b8cff', A: '#ffd166', S: '#ff5c7a' };
+const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+
+let state = null;
+try { state = L.importState(localStorage.getItem(LS) || ''); } catch {}
+const fresh = !state;
+if (!state) state = L.newState(new Date());
+let tab = ['status', 'quests', 'gates', 'gear', 'progress', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'quests';
+let dbRef = null, writing = false, pendingWrite = false, resetArm = false;
+
+// ---------- Сохранение ----------
+function prune(s) {
+  const keys = Object.keys(s.days).sort();
+  for (const k of keys.slice(0, Math.max(0, keys.length - 120))) delete s.days[k];
+  return s;
+}
+function save() {
+  state.savedAt = Date.now();
+  prune(state);
+  try { localStorage.setItem(LS, L.exportState(state)); } catch {}
+  pushDb();
+}
+async function pushDb() {
+  if (!dbRef) return;
+  if (writing) { pendingWrite = true; return; }
+  writing = true;
+  try { await dbRef.set({ json: L.exportState(state), savedAt: state.savedAt }); } catch {}
+  writing = false;
+  if (pendingWrite) { pendingWrite = false; pushDb(); }
+}
+let dbStarting = false;
+async function initDb() {
+  const c = window.claude;
+  if (!c?.use || dbStarting || dbRef) return;
+  dbStarting = true;
+  try {
+    const [db, user] = await Promise.all([c.use('db'), c.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const ref = db.doc('data/users/' + id + '/main');
+    const snap = await Promise.race([ref.get(), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 10000))]);
+    if (snap.exists) {
+      const remote = L.importState(snap.data().json);
+      if (remote && (remote.savedAt || 0) > (state.savedAt || 0)) {
+        state = remote;
+        try { localStorage.setItem(LS, L.exportState(state)); } catch {}
+        tick(); render();
+      }
+    } else if (snap.metadata && snap.metadata.fromCache) {
+      return; // не знаем, что сохранено — не перезаписываем
+    }
+    dbRef = ref;
+    if (!snap.exists || (state.savedAt || 0) > (snap.data()?.savedAt || 0)) pushDb();
+  } catch {} finally { dbStarting = false; }
+}
+
+// ---------- Системные окна ----------
+function toast(title, text) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<b>[СИСТЕМА] ${esc(title)}</b>${esc(text)}`;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 3800);
+}
+function announce(events) {
+  for (const e of events) {
+    if (e.type === 'xp') toast('Задание выполнено', `+${e.xp} XP · ${L.STAT_NAMES[e.stat]} +${e.questId === 'bjj' ? 3 : 1}`);
+    if (e.type === 'clear') toast('Ежедневный квест пройден', `Бонус +${e.bonus} XP · Серия: ${e.streak} дн.`);
+    if (e.type === 'level') toast('Уровень повышен!', `Уровень ${e.level}. Получено 3 очка характеристик.`);
+    if (e.type === 'rank') toast('Новый ранг!', `Ты теперь охотник ранга ${e.rank}.`);
+    if (e.type === 'record') toast('Новый рекорд веса', `−${e.drop} кг. Выносливость +1, +100 XP.`);
+    if (e.type === 'missed') toast('Штрафная зона', `Пропущено дней: ${e.count}. Сегодня добавлено штрафное задание.`);
+    if (e.type === 'streakLost') toast('Серия прервана', `Была серия ${e.was} дн. Начни заново — сегодня.`);
+    if (e.type === 'short') toast('Мало', e.need ? `Нужно не меньше ${e.need}.` : 'Введи корректное значение.');
+  }
+}
+
+function tick() {
+  const r = L.rollover(state, new Date());
+  if (r.state !== state) { state = r.state; save(); announce(r.events); }
+}
+
+// ---------- Отрисовка ----------
+const fmt = n => Math.floor(n).toLocaleString('ru-RU');
+function header() {
+  const r = L.rankFor(state.level), need = L.xpToNext(state.level);
+  $('#top').innerHTML = `
+    <div class="badge" style="color:${RANK_COLORS[r]};border-color:${RANK_COLORS[r]}">${r}</div>
+    <div class="lv"><b>Уровень ${state.level}</b> <span class="dim">· ${fmt(state.xp)} / ${fmt(need)} XP</span>
+      <div class="bar"><i style="width:${Math.min(100, state.xp / need * 100)}%"></i></div></div>
+    <div class="money"><span class="g">● ${fmt(state.gold)}</span><span class="m">◆ ${fmt(state.mana)}</span></div>`;
+}
+
+function hunterSvg(key) {
+  const cool = L.STATS.some(k => L.coolMult(state, k, key) < 1);
+  const eye = cool ? '#8ea3c7' : '#7fd0ff';
+  const aura = Math.min(1, 0.25 + state.streak * 0.05);
+  return `<svg viewBox="0 0 200 240" role="img" aria-label="Охотник">
+    <defs><radialGradient id="au" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#4fb3ff" stop-opacity="${aura}"/><stop offset="1" stop-color="#4fb3ff" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="100" cy="130" rx="95" ry="110" fill="url(#au)"/>
+    <path d="M100 30c-17 0-28 12-28 30 0 10 4 18 10 23l-4 5c-26 8-38 30-42 62l-6 60h140l-6-60c-4-32-16-54-42-62l-4-5c6-5 10-13 10-23 0-18-11-30-28-30z" fill="#03060c" stroke="#1d3a66" stroke-width="2"/>
+    <path d="M72 58c8-22 48-26 58 2-10-8-20-10-29-10s-21 2-29 8z" fill="#0b1324"/>
+    <path d="M86 64l10 3M114 64l-10 3" stroke="${eye}" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${eye})"/>
+    <path d="M150 120l26-60" stroke="#7fd0ff" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #4fb3ff)"/>
+    <path d="M146 128l12 4" stroke="#1d3a66" stroke-width="6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function viewStatus(key) {
+  const p = L.power(state, key);
+  const rows = L.STATS.map(k => {
+    const m = L.coolMult(state, k, key);
+    const eff = L.effectiveStat(state, k, key);
+    return `<div class="stat"><div><div>${L.STAT_NAMES[k]}</div>
+      <small class="${m < 1 ? 'bad' : 'dim'}">${m < 1 ? `Остывание −${Math.round((1 - m) * 100)}% · тренируй, чтобы вернуть` : `Реально: ${state.stats[k]}${state.alloc[k] ? ` · очки +${state.alloc[k]}` : ''}`}</small></div>
+      <b>${fmt(eff + state.alloc[k])}</b>
+      <button data-act="alloc" data-stat="${k}" aria-label="Вложить очко в ${L.STAT_NAMES[k]}" ${state.points ? '' : 'disabled'}>+</button></div>`;
+  }).join('');
+  return `
+  <section class="win"><h2>ОКНО СТАТУСА</h2>
+    <div class="hero">${hunterSvg(key)}
+      <div><div class="dim">Сила охотника</div><div class="big">${fmt(p)}</div>
+        <p style="margin:10px 0 0">Серия: <b>${state.streak}</b> дн. <span class="dim">(рекорд ${state.best})</span></p>
+        <p class="dim" style="margin:4px 0 0">Ранг ${L.rankFor(state.level)} · Очков: <b class="ok">${state.points}</b></p></div>
+    </div></section>
+  <section class="win"><h2>ХАРАКТЕРИСТИКИ</h2>${rows}
+    <p class="note">Характеристики растут только от реальных заданий. Без тренировок 3+ дня характеристика остывает — охотник фармит медленнее.</p></section>`;
+}
+
+function untilReset() {
+  const now = new Date(), r = new Date(now);
+  r.setHours(4, 0, 0, 0);
+  if (r <= now) r.setDate(r.getDate() + 1);
+  const m = Math.round((r - now) / 6e4);
+  return `${Math.floor(m / 60)} ч ${m % 60} мин`;
+}
+
+function viewQuests(key) {
+  const qs = L.questsForDay(state, key);
+  const day = state.days[key] || { done: {} };
+  const items = qs.map(q => {
+    const d = day.done[q.id];
+    const needsValue = q.target || q.weigh;
+    const ctl = needsValue && !d
+      ? `<input type="number" inputmode="decimal" id="v-${esc(q.id)}" placeholder="${q.weigh ? 'кг' : esc(q.target)}" aria-label="${esc(q.title)}"><button data-act="q" data-id="${esc(q.id)}">OK</button>`
+      : '';
+    return `<div class="q ${d ? 'done' : ''}">
+      <button class="chk" data-act="q" data-id="${esc(q.id)}" aria-label="${d ? 'Отменить' : 'Выполнить'}: ${esc(q.title)}" ${needsValue && !d ? 'data-needs="1"' : ''}>${d ? '✓' : ''}</button>
+      <div class="sp"><div class="qt">${esc(q.title)}${q.target ? ` — ${fmt(q.target)} ${esc(q.unit || '')}` : ''}</div>
+        <small>${L.STAT_NAMES[q.stat] || ''} · +${q.xp} XP${q.raid ? ' · рейд ×3' : ''}${q.id === 'penalty' ? ' · штраф' : ''}${d?.value ? ` · ${d.value}` : ''}</small></div>
+      ${ctl}</div>`;
+  }).join('');
+  const doneN = qs.filter(q => day.done[q.id]).length;
+  return `
+  <section class="win"><h2>ЕЖЕДНЕВНЫЙ КВЕСТ</h2>
+    <div class="row" style="margin-bottom:6px"><span class="disp">${WD[L.keyToDate(key).getDay()]}, ${key.slice(8)}.${key.slice(5, 7)}</span><span class="sp"></span><span class="tag">${doneN}/${qs.length}</span></div>
+    <p class="note" style="margin:0 0 4px">${day.cleared ? '<span class="ok">Квест пройден. Награда получена.</span>' : `Выполни всё до 04:00 (осталось ${untilReset()}), иначе — штрафная зона.`}</p>
+    ${items}
+  </section>
+  <p class="note">Система доверяет тебе. Отмечай только то, что сделал на самом деле — обманывая её, обманываешь себя.</p>`;
+}
+
+function portalSvg(color) {
+  return `<svg class="portal" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><radialGradient id="pg"><stop offset="0" stop-color="#000"/><stop offset=".55" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="96" fill="url(#pg)"/>
+    <g class="sw" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity=".9">
+      <path d="M100 30a70 70 0 0 1 70 70"/><path d="M100 170a70 70 0 0 1-70-70"/>
+      <path d="M100 52a48 48 0 0 1 48 48" opacity=".6"/><path d="M100 148a48 48 0 0 1-48-48" opacity=".6"/></g>
+    <ellipse cx="100" cy="100" rx="34" ry="40" fill="#020308" stroke="${color}" stroke-width="2"/>
+  </svg>`;
+}
+
+function viewGates(key, now) {
+  const gate = L.GATES.find(g => g.id === state.gate) || L.GATES[0];
+  const loot = L.pendingLoot(state, now);
+  const p = L.power(state, key);
+  const list = L.GATES.map(g => {
+    const rate = L.gateRate(state, g, key);
+    return `<div class="gate ${g.id === state.gate ? 'cur' : ''}">
+      <div class="r" style="color:${RANK_COLORS[g.id]}">${g.id}</div>
+      <div><div>${esc(g.name.split(': ')[1])}</div><small class="${p >= g.req ? 'dim' : 'bad'}">Нужна сила ${g.req} · ${fmt(g.gold * rate)} ●/ч</small></div>
+      ${g.id === state.gate ? '<span class="tag">здесь</span>' : `<button data-act="gate" data-id="${g.id}">Войти</button>`}</div>`;
+  }).join('');
+  return `
+  <section class="win"><h2>${esc(gate.name.toUpperCase())}</h2>
+    ${portalSvg(RANK_COLORS[gate.id])}
+    <p style="text-align:center;margin:8px 0 2px">Охотник фармит: <b id="loot"><span class="g">● ${fmt(loot.gold)}</span> <span class="m">◆ ${fmt(loot.mana)}</span></b></p>
+    <p class="note" style="text-align:center;margin:0 0 10px" id="lootinfo">${lootInfo(loot)}</p>
+    <button class="pri" style="width:100%" data-act="collect">Собрать добычу</button>
+  </section>
+  <section class="win"><h2>ВРАТА</h2>${list}
+    <p class="note">Сильнее, чем нужно — фарм до ×1.5. Слабее — только 25% и риск. Вне приложения копится максимум 12 часов: заходи собирать.</p></section>`;
+}
+const lootInfo = l => `Скорость ×${l.rate.toFixed(2)} · накоплено за ${l.hours.toFixed(1)} из 12 ч`;
+
+function viewGear() {
+  const slots = Object.keys(L.GEAR_NAMES).map(slot => {
+    const lvl = state.gear[slot], c = L.gearCost(lvl);
+    const can = state.gold >= c.gold && state.mana >= c.mana;
+    return `<div class="stat"><div><div>${L.GEAR_NAMES[slot]} <span class="tag">ур. ${lvl}</span></div>
+      <small class="dim">+${lvl * 5} к силе · улучшение: <span class="g">● ${fmt(c.gold)}</span> <span class="m">◆ ${fmt(c.mana)}</span></small></div>
+      <span></span><button data-act="up" data-slot="${slot}" ${can ? '' : 'disabled'}>Улучшить</button></div>`;
+  }).join('');
+  return `<section class="win"><h2>СНАРЯЖЕНИЕ</h2>${slots}
+    <p class="note">Каждый уровень снаряжения: +5 к силе. Золото — за задания и Врата, камни маны — из Врат и рейдов БЖЖ.</p></section>
+    <section class="win"><h2>СКОРО</h2><p class="note" style="margin:0">Тень-армия за серии 7/14/30/60 дней, еженедельный босс и магазин наград (час PS5 за золото) — в следующем обновлении.</p></section>`;
+}
+
+function weightChart() {
+  const w = state.weights.slice(-20);
+  if (w.length < 2) return `<p class="note">${w.length ? `Последний вес: <b>${w[0].kg} кг</b>. ` : ''}График появится после двух взвешиваний (квест по понедельникам).</p>`;
+  const min = Math.min(...w.map(x => x.kg)) - 1, max = Math.max(...w.map(x => x.kg)) + 1;
+  const X = i => 10 + i * (280 / (w.length - 1)), Y = kg => 10 + (max - kg) / (max - min) * 140;
+  const pts = w.map((x, i) => `${X(i).toFixed(1)},${Y(x.kg).toFixed(1)}`).join(' ');
+  const first = w[0].kg, last = w[w.length - 1].kg, diff = Math.round((last - first) * 10) / 10;
+  return `<p style="margin:0 0 6px"><b class="disp">${last} кг</b> <span class="${diff <= 0 ? 'ok' : 'bad'}">${diff > 0 ? '+' : ''}${diff} кг</span> <span class="dim">с ${w[0].key.slice(8)}.${w[0].key.slice(5, 7)}</span></p>
+    <svg class="chart" viewBox="0 0 300 160" preserveAspectRatio="none" role="img" aria-label="График веса">
+      <polyline points="${pts}" fill="none" stroke="#4fb3ff" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      ${w.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.kg)}" r="3" fill="#7fd0ff"/>`).join('')}
+    </svg>`;
+}
+
+function viewProgress(key) {
+  const cells = [];
+  let k = key;
+  for (let i = 0; i < 28; i++) { cells.unshift(k); const d = L.keyToDate(k); d.setDate(d.getDate() - 1); k = L.dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)); }
+  const cal = cells.map(c => {
+    const d = state.days[c];
+    const cls = d?.cleared ? 'c' : (c < key && c >= state.startedAt ? 'x' : '');
+    return `<span class="${cls} ${c === key ? 't' : ''}">${Number(c.slice(8))}</span>`;
+  }).join('');
+  const cleared = Object.values(state.days).filter(d => d.cleared).length;
+  return `<section class="win"><h2>ВЕС</h2>${weightChart()}</section>
+    <section class="win"><h2>ПОСЛЕДНИЕ 28 ДНЕЙ</h2><div class="cal">${cal}</div>
+      <p class="note">Зелёный — квест пройден, красный — пропуск. Всего пройдено дней: <b>${cleared}</b>. Лучшая серия: <b>${state.best}</b>.</p></section>`;
+}
+
+function viewSettings() {
+  const statOpts = sel => L.STATS.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${L.STAT_NAMES[k]}</option>`).join('');
+  const tpls = state.templates.map((t, i) => `<div class="tpl">
+      <input class="full" id="t-title-${i}" value="${esc(t.title)}" aria-label="Название задания">
+      <select id="t-stat-${i}" aria-label="Характеристика">${statOpts(t.stat)}</select>
+      <input type="number" id="t-xp-${i}" value="${t.xp}" aria-label="XP" min="5" max="500">
+      <input type="number" id="t-target-${i}" value="${t.target || ''}" placeholder="цель" aria-label="Цель-число">
+      <label class="full row note"><input type="checkbox" id="t-opt-${i}" ${t.optional ? 'checked' : ''} style="min-height:auto"> необязательное ${t.raid ? '· рейд (только в дни БЖЖ)' : ''}
+        <span class="sp"></span><button data-act="tdel" data-i="${i}">Удалить</button></label></div>`).join('');
+  const days = [1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" data-bjj="${d}" ${state.bjjDays.includes(d) ? 'checked' : ''} style="min-height:auto">${WD[d]}</label>`).join('');
+  return `<section class="win"><h2>ДНИ БЖЖ</h2><div class="days">${days}</div>
+      <p class="note">В эти дни появляется рейд «Тренировка БЖЖ», и он обязателен.</p></section>
+    <section class="win"><h2>ШАБЛОНЫ ЗАДАНИЙ</h2>${tpls}
+      <div class="row" style="margin-top:10px"><button data-act="tadd">+ Задание</button><span class="sp"></span><button class="pri" data-act="tsave">Сохранить</button></div>
+      <p class="note">Начни с малого. Когда серия держится неделю — подними цель.</p></section>
+    <section class="win"><h2>РЕЗЕРВНАЯ КОПИЯ</h2>
+      <p class="note" style="margin-top:0">Прогресс сохраняется автоматически. Копия — на всякий случай.</p>
+      <div class="row"><button data-act="copy">Скопировать данные</button></div>
+      <textarea id="imp" placeholder="Вставь сюда скопированные данные" aria-label="Данные для восстановления" style="margin-top:10px"></textarea>
+      <div class="row" style="margin-top:8px"><button data-act="import">Восстановить</button><span class="sp"></span>
+        <button data-act="reset" class="${resetArm ? 'bad' : ''}">${resetArm ? 'Точно? Нажми ещё раз' : 'Начать заново'}</button></div></section>`;
+}
+
+function render() {
+  const now = new Date(), key = L.dayKey(now);
+  header();
+  const v = { status: () => viewStatus(key), quests: () => viewQuests(key), gates: () => viewGates(key, now), gear: viewGear, progress: () => viewProgress(key), settings: viewSettings }[tab];
+  $('#view').innerHTML = v();
+  for (const b of document.querySelectorAll('nav button')) {
+    if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  }
+}
+
+function commit(r) { if (r.state !== state) { state = r.state; save(); } announce(r.events || []); render(); }
+
+// ---------- Действия ----------
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  const now = new Date(), key = L.dayKey(now);
+  if (b.dataset.tab) { tab = b.dataset.tab; history.replaceState(null, '', '#' + tab); resetArm = false; render(); scrollTo(0, 0); return; }
+  const act = b.dataset.act;
+  if (act === 'q') {
+    const id = b.dataset.id, inp = document.getElementById('v-' + id);
+    if (b.dataset.needs && inp && !inp.value) { inp.focus(); return; }
+    commit(L.toggleQuest(state, key, id, now, inp ? inp.value.replace(',', '.') : undefined));
+  }
+  if (act === 'alloc') commit(L.allocate(state, b.dataset.stat));
+  if (act === 'collect') {
+    const r = L.collect(state, now);
+    commit(r);
+    toast('Добыча собрана', `+${fmt(r.loot.gold)} золота, +${fmt(r.loot.mana)} маны`);
+  }
+  if (act === 'gate') commit(L.setGate(state, b.dataset.id, now));
+  if (act === 'up') { const r = L.upgradeGear(state, b.dataset.slot); commit(r); if (r.ok) toast('Снаряжение улучшено', `${L.GEAR_NAMES[b.dataset.slot]}: ур. ${r.state.gear[b.dataset.slot]}`); }
+  if (act === 'tadd') { readTemplates(); state.templates.push({ id: 't' + Date.now().toString(36), title: 'Новое задание', stat: 'str', xp: 20 }); save(); render(); }
+  if (act === 'tdel') { readTemplates(); state.templates.splice(Number(b.dataset.i), 1); save(); render(); }
+  if (act === 'tsave') { readTemplates(); save(); render(); toast('Сохранено', 'Задания обновлены.'); }
+  if (act === 'copy') {
+    try { await navigator.clipboard.writeText(L.exportState(state)); toast('Скопировано', 'Сохрани текст в заметках.'); }
+    catch { $('#imp').value = L.exportState(state); $('#imp').select(); toast('Скопируй вручную', 'Данные в поле ниже.'); }
+  }
+  if (act === 'import') {
+    const s = L.importState($('#imp').value.trim());
+    if (!s) { toast('Ошибка', 'Это не похоже на данные Системы.'); return; }
+    state = s; save(); tick(); render(); toast('Восстановлено', `Уровень ${state.level}.`);
+  }
+  if (act === 'reset') {
+    if (!resetArm) { resetArm = true; render(); return; }
+    resetArm = false; state = L.newState(now); save(); render(); toast('Новое пробуждение', 'Система перезапущена.');
+  }
+});
+document.addEventListener('change', ev => {
+  const d = ev.target.dataset?.bjj;
+  if (d === undefined) return;
+  const n = Number(d);
+  state.bjjDays = ev.target.checked ? [...new Set([...state.bjjDays, n])] : state.bjjDays.filter(x => x !== n);
+  save(); header();
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && ev.target.id?.startsWith('v-')) ev.target.nextElementSibling?.click();
+});
+function readTemplates() {
+  state.templates = state.templates.map((t, i) => {
+    const g = id => document.getElementById(`t-${id}-${i}`);
+    if (!g('title')) return t;
+    const target = Number(g('target').value);
+    const out = { ...t, title: g('title').value.trim() || t.title, stat: g('stat').value, xp: Math.min(500, Math.max(5, Number(g('xp').value) || t.xp)), optional: g('opt').checked };
+    if (target > 0) out.target = target; else delete out.target;
+    return out;
+  });
+}
+
+// ---------- Запуск ----------
+tick();
+render();
+if (fresh) setTimeout(() => toast('Пробуждение', 'Ты стал Игроком. Выполняй ежедневные квесты, чтобы стать сильнее.'), 400);
+setInterval(() => {
+  const now = new Date();
+  if (L.dayKey(now) !== state.lastDay) { tick(); render(); return; }
+  if (tab === 'gates' && document.getElementById('loot')) {
+    const l = L.pendingLoot(state, now);
+    $('#loot').innerHTML = `<span class="g">● ${fmt(l.gold)}</span> <span class="m">◆ ${fmt(l.mana)}</span>`;
+    $('#lootinfo').textContent = lootInfo(l);
+  }
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); render(); } });
+initDb();
+setTimeout(() => { if (!dbRef) initDb(); }, 2000);
+}
+</script>
+</body>
+</html>
