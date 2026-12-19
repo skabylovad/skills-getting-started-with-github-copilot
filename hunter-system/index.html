@@ -141,6 +141,34 @@ input,select,textarea{font-size:16px;background:#0e0520;border:1px solid var(--l
 .q .val{display:flex;gap:6px;margin-top:8px}
 .q .val input{width:100px;min-height:40px;padding:6px 8px}
 .q .val button{min-height:40px;padding:6px 12px}
+.q.wk{grid-template-columns:62px minmax(0,1fr) auto}
+.wkb{grid-column:1/-1;margin-top:2px}
+.ex{padding:10px 10px 8px;margin-top:8px;background:rgba(12,5,24,.55);box-shadow:inset 0 0 0 1px rgba(216,187,255,.16)}
+.ex .exh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ex .exh b{font-size:14px}
+.ex .sug{color:var(--sys2);font-size:12px;margin:3px 0 0}
+.sets{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.set{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 8px;font-size:13px;font-weight:700;background:rgba(155,92,255,.22);box-shadow:inset 0 0 0 1px rgba(216,187,255,.3)}
+.set button{min-height:26px;min-width:26px;padding:0;font-size:14px;line-height:1}
+.sadd{display:flex;gap:6px;margin-top:8px;align-items:center}
+.sadd input{width:76px;min-height:40px;padding:6px 8px}
+.sadd span{font-size:12px;color:var(--mute)}
+.sadd button{min-height:40px;padding:6px 12px}
+.wkdone{margin-top:10px;width:100%}
+.sub-h{font-family:"Russo One";font-size:12px;letter-spacing:.12em;color:var(--sys2);margin:14px 0 8px}
+.chip.fire{border-color:rgba(255,160,60,.6);color:#ffc27a}
+.hard{display:flex;gap:8px;align-items:center;margin:-4px 0 12px}
+.hard button{white-space:nowrap}
+.gbar{height:10px;margin:10px 0 4px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(216,187,255,.25)}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,#7a2bd6,#e05cff);box-shadow:0 0 10px #e05cff}
+.rw{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(216,187,255,.12)}
+.rw:first-of-type{border-top:0}
+.rw.off{opacity:.55}
+.exg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.exg div{padding:8px;background:rgba(12,5,24,.5);box-shadow:inset 0 0 0 1px rgba(216,187,255,.14)}
+.exg b{font-size:12px;display:block}
+.exg svg{width:100%;height:34px;display:block;margin-top:4px}
+.rwe{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;gap:6px;margin-bottom:6px}
 .chk{flex:none;width:46px;height:46px;padding:0;margin:0 4px;display:grid;place-items:center;transform:rotate(45deg);border:2px solid rgba(216,187,255,.6);background:rgba(12,5,24,.8);clip-path:none}
 .chk:active{transform:rotate(45deg) scale(.92)}
 .chk svg{transform:rotate(-45deg);width:22px;height:22px}
@@ -272,6 +300,7 @@ textarea{width:100%;min-height:90px}
 import * as L from './logic.js';
 import { createArena, createIdleHero } from './arena.js';
 import * as U from './ui-model.js';
+import * as T from './train.js';
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -442,11 +471,16 @@ function announce(events, srcEl) {
     if (e.type === 'bossDown') { SFX.boss(); overlay(`<div class="pillar" style="background:linear-gradient(90deg,transparent,rgba(255,180,60,.5),transparent)"></div><p class="wt" style="justify-content:center">БОСС НЕДЕЛИ</p>
         <div class="lvup" style="font-size:34px;text-shadow:0 0 20px #ffb020">ПОВЕРЖЕН</div><p>${esc(e.name)} пал от твоих реальных дел.</p>
         <p><i class="coin"></i> <b class="g">+300</b> и <b style="color:var(--c-legendary)">легендарный сундук</b></p><button class="cta gold" data-act="ovclose" style="width:100%">Забрать</button>`); }
+    if (e.type === 'pr') { SFX.level(); toast('РЕКОРД!', `${e.ex.join(', ')} · Сила +${e.ex.length}`); }
+    if (e.type === 'reward') { SFX.boss(); overlay(`<div class="pillar" style="background:linear-gradient(90deg,transparent,rgba(255,180,60,.5),transparent)"></div><p class="wt" style="justify-content:center">НАГРАДА В РЕАЛЬНОЙ ЖИЗНИ</p>
+        <div class="lvup" style="font-size:30px;text-shadow:0 0 20px #ffb020">ОТКРЫТА</div><p><b>${esc(e.title)}</b></p><p class="note">Ты сбросил ${num(e.kg)} кг. Ты это заслужил — купи. Отметь «получено» в Хрониках.</p>
+        <button class="cta gold" data-act="ovclose" data-go="chron" style="width:100%">Отлично</button>`); }
+    if (e.type === 'steps') toast(e.to > e.from ? 'Шаги: цель выше' : 'Шаги: цель ниже', `${fmt(e.from)} → ${fmt(e.to)} (выполнено ${num(e.ok)} из 14 дней)`);
     if (e.type === 'record') toast('Новый рекорд веса', `−${num(e.drop)} кг · Выносливость +1 · +100 XP`);
     if (e.type === 'missed') toast('Штрафная зона', `Пропущено дней: ${num(e.count)}. Добавлено штрафное задание.`);
     if (e.type === 'streakLost') toast('Серия прервана', `Была ${num(e.was)} дн. Начни новую сегодня.`);
     if (e.type === 'bossEscaped') toast('Босс ушёл', `${e.name} не был побеждён. Появился новый.`);
-    if (e.type === 'short') toast('Недостаточно', e.need ? `Нужно не меньше ${fmt(e.need)}.` : 'Введи корректное значение.');
+    if (e.type === 'short') toast('Недостаточно', e.need ? `Нужно не меньше ${fmt(e.need)}.` : e.questId === 'workout' ? 'Запиши хотя бы один подход в каждом упражнении.' : 'Введи корректное значение.');
   }
 }
 function bossChunk(e) {
@@ -589,7 +623,7 @@ function bossBlock(key, compact) {
 function viewHunter(key, now) {
   const p = L.power(state, key);
   const cool = L.STATS.filter(k => L.coolMult(state, k, key) < 1);
-  const qs = L.questsForDay(state, key), day = state.days[key] || { done: {} };
+  const qs = L.questsForDay(state, key).filter(q => !q.optional), day = state.days[key] || { done: {} };
   const pm = U.pathModel(qs, day);
   const lit = pendingLit; pendingLit = new Set();
   const fill = pm.total ? pm.done / pm.total : 0;
@@ -639,28 +673,59 @@ function viewHunter(key, now) {
   <section class="win"><p class="wt">ХАРАКТЕРИСТИКИ ${state.points > 0 ? `· <span class="ok">ОЧКОВ: ${num(state.points)}</span>` : ''}</p>${radar(key)}${stats}</section>
   <section class="win"><p class="wt">СЛЕДУЮЩИЕ ЦЕЛИ</p>${goals.map(g => `<div class="goal"><div class="gi"><span>${esc(g.i)}</span></div><div><b>${esc(g.t)}</b><div class="note">${esc(g.d)}</div><div class="mini"><i style="width:${Math.min(100, g.f * 100)}%"></i></div></div></div>`).join('')}</section>`;
 }
-function viewQuests(key) {
-  const qs = L.questsForDay(state, key);
-  const day = state.days[key] || { done: {} };
-  const items = qs.map(q => {
-    const d = day.done[q.id];
-    const needsValue = q.target || q.weigh;
-    const ctl = needsValue && !d ? `<div class="val"><input type="number" inputmode="decimal" id="v-${esc(q.id)}" placeholder="${q.weigh ? 'кг' : esc(q.target)}" aria-label="${esc(q.title)}"><button data-act="q" data-id="${esc(q.id)}">OK</button></div>` : '';
-    return `<div class="q ${d ? 'done' : ''} ${q.id === 'penalty' ? 'pen' : ''}">
+const kgTxt = v => String(Math.round(num(v) * 10) / 10).replace('.', ',');
+const setTxt = (ex, st) => (T.EXERCISES[ex].kind === 'db' ? `${kgTxt(st.kg)} кг × ${st.reps}` : T.EXERCISES[ex].kind === 'sec' ? `${st.reps} с` : `${st.reps}`);
+function workoutBody(key, q, done) {
+  const w = state.workouts?.[key];
+  const rows = T.PROGRAMS[q.program].map(ex => {
+    const E = T.EXERCISES[ex], sets = w?.sets?.[ex] || [];
+    const last = T.lastSession(state.workouts, ex, key), sug = T.suggest(state.workouts, ex, key);
+    const kg = sets.length ? sets[sets.length - 1].kg : sug.kg ?? '';
+    const reps = sug.reps ?? '';
+    const add = done ? '' : `<div class="sadd">${E.kind === 'db' ? `<input type="number" inputmode="decimal" id="w-kg-${ex}" value="${kg === '' ? '' : kgTxt(kg).replace(',', '.')}" placeholder="кг" aria-label="${esc(E.name)}: вес одной гантели, кг"><span>кг ×</span>` : ''}
+      <input type="number" inputmode="numeric" id="w-reps-${ex}" value="${esc(reps)}" placeholder="${E.kind === 'sec' ? 'сек' : 'раз'}" aria-label="${esc(E.name)}: ${E.kind === 'sec' ? 'секунды' : 'повторы'}"><span>${E.kind === 'sec' ? 'сек' : 'раз'}</span>
+      <button data-act="sadd" data-ex="${ex}">+ Подход</button></div>`;
+    return `<div class="ex"><div class="exh"><b>${esc(E.name)}</b><span class="note">${sets.length}/${T.SETS}</span></div>
+      <p class="note" style="margin:2px 0 0">${last ? `Прошлый раз: ${last.map(st => setTxt(ex, st)).join(' · ')}` : esc(E.hint)}</p>
+      ${done ? '' : `<p class="sug">${esc(sug.note)}</p>`}
+      ${sets.length ? `<div class="sets">${sets.map((st, i) => `<span class="set">${setTxt(ex, st)}${done ? '' : `<button data-act="sdel" data-ex="${ex}" data-i="${i}" aria-label="Удалить подход">×</button>`}</span>`).join('')}</div>` : ''}${add}</div>`;
+  }).join('');
+  return `<div class="wkb">${rows}${done ? '' : `<button class="cta wkdone" data-act="q" data-id="workout">Завершить тренировку</button>`}</div>`;
+}
+function questCard(key, q, day) {
+  const d = day.done[q.id];
+  const needsValue = q.target || q.weigh || q.waist;
+  const ph = q.weigh ? 'кг' : q.waist ? 'см' : esc(q.target);
+  const ctl = needsValue && !d ? `<div class="val"><input type="number" inputmode="decimal" id="v-${esc(q.id)}" placeholder="${ph}" aria-label="${esc(q.title)}"><button data-act="q" data-id="${esc(q.id)}">OK</button></div>` : '';
+  const streak = q.habit ? L.habitStreak(state, q.id, key) : 0;
+  const unit = q.waist ? ' см' : q.weigh ? ' кг' : '';
+  return `<div class="q ${d ? 'done' : ''} ${q.id === 'penalty' ? 'pen' : ''} ${q.workout ? 'wk' : ''}">
       <div class="ic">${img(U.questArt(q))}</div>
       <div><div class="qt">${esc(q.title)}${q.target ? ` <span class="dim">${fmt(q.target)} ${esc(q.unit || '')}</span>` : ''}</div>
-        <div class="chips"><span class="chip">${L.STAT_NAMES[q.stat] || ''}</span><span class="chip xp">+${num(q.xp)} XP</span>${q.raid ? '<span class="chip raid">Рейд ×3</span>' : ''}${q.id === 'penalty' ? '<span class="chip pen">Штраф</span>' : ''}${d?.value ? `<span class="chip">${fmt(d.value)}</span>` : ''}${d ? '<span class="stamp">ВЫПОЛНЕНО</span>' : ''}</div>${ctl}</div>
-      <button class="chk" data-act="q" data-id="${esc(q.id)}" aria-label="${d ? 'Отменить' : 'Выполнить'}: ${esc(q.title)}" ${needsValue && !d ? 'data-needs="1"' : ''}>${d ? CHECK : ''}</button></div>`;
-  }).join('');
-  const doneN = qs.filter(q => day.done[q.id]).length;
+        <div class="chips"><span class="chip">${L.STAT_NAMES[q.stat] || ''}</span><span class="chip xp">+${num(q.xp)} XP</span>${q.raid ? '<span class="chip raid">Рейд ×3</span>' : ''}${q.id === 'penalty' ? '<span class="chip pen">Штраф</span>' : ''}${streak ? `<span class="chip fire">серия ${streak} дн.</span>` : ''}${d?.value ? `<span class="chip">${fmt(d.value)}${unit}</span>` : ''}${q.workout && d && d.gain > 1 ? `<span class="chip fire">рекордов: ${d.gain - 1}</span>` : ''}${d ? '<span class="stamp">ВЫПОЛНЕНО</span>' : ''}</div>${ctl}</div>
+      <button class="chk" data-act="q" data-id="${esc(q.id)}" aria-label="${d ? 'Отменить' : 'Выполнить'}: ${esc(q.title)}" ${(needsValue || q.workout) && !d ? 'data-needs="1"' : ''}>${d ? CHECK : ''}</button>
+      ${q.workout ? workoutBody(key, q, !!d) : ''}</div>`;
+}
+function viewQuests(key) {
+  const all = L.questsForDay(state, key);
+  const day = state.days[key] || { done: {} };
+  const req = all.filter(q => !q.optional), opt = all.filter(q => q.optional && !q.habit), habits = all.filter(q => q.habit);
+  const doneN = req.filter(q => day.done[q.id]).length;
+  const left = L.minimalLeft(state, key);
+  const hard = day.cleared ? '' : day.minimal
+    ? `<p class="sysmsg"><b>[ТЯЖЁЛЫЙ ДЕНЬ]</b> Сегодня достаточно минимума — серия сохранится. Сундук обычный, бонус вдвое меньше.</p>${day.done.minimum ? '' : '<div class="hard"><button data-act="minoff">Вернуть обычный день</button></div>'}`
+    : `<div class="hard"><button data-act="minon" ${left ? '' : 'disabled'}>Тяжёлый день</button><span class="note">${left ? `Минимум вместо всего списка. Осталось на неделе: ${left}` : 'На этой неделе уже использовано 2 раза'}</span></div>`;
   return `
   <section class="win ${state.penalty && !day.cleared ? 'alert' : ''}"><p class="wt" data-type>ЕЖЕДНЕВНЫЙ КВЕСТ</p>
     <div class="row" style="margin-bottom:10px"><span class="disp" style="font-size:18px">${WD[L.keyToDate(key).getDay()]}, ${key.slice(8)}.${key.slice(5, 7)}</span><span class="sp"></span>
       ${day.cleared ? '<span class="ok disp">Пройден</span>' : `<span class="note">до штрафа</span><span class="timer" id="timer">${untilReset()}</span>`}</div>
-    ${day.cleared ? '' : '<p class="sysmsg"><b>[СИСТЕМА]</b> Выполни все задания до 04:00. Иначе — штрафная зона.</p>'}
-    ${items}
-    <p class="note" style="margin:6px 0 0">${day.cleared ? 'Награда получена. Сундук ждёт в Арсенале.' : `Выполнено ${doneN} из ${qs.length}. Пройди всё — бонус XP, сундук и +1 к серии.`}</p>
+    ${day.cleared || day.minimal ? '' : '<p class="sysmsg"><b>[СИСТЕМА]</b> Выполни все задания до 04:00. Иначе — штрафная зона.</p>'}
+    ${hard}
+    ${req.map(q => questCard(key, q, day)).join('')}
+    ${opt.map(q => questCard(key, q, day)).join('')}
+    <p class="note" style="margin:6px 0 0">${day.cleared ? 'Награда получена. Сундук ждёт в Арсенале.' : `Выполнено ${doneN} из ${req.length}. Пройди всё — бонус XP, сундук и +1 к серии.`}</p>
   </section>
+  ${habits.length ? `<section class="win"><p class="wt">ПИТАНИЕ</p><p class="note" style="margin:0 0 10px">Отмечай вечером, честно. Срыв обнуляет серию только этой привычки.</p>${habits.map(q => questCard(key, q, day)).join('')}</section>` : ''}
   ${bossBlock(key)}
   <p class="note">[СИСТЕМА] Отмечай только то, что сделал на самом деле. Обманывая Систему, обманываешь себя.</p>`;
 }
@@ -710,16 +775,48 @@ function viewArsenal() {
       <button data-act="buy" data-item="ps5" ${state.gold >= ps.price ? 'class="cta gold"' : 'disabled'}><i class="coin"></i> ${ps.price}</button></div>
     <p class="note" style="margin:6px 0 0">Купил — играй час с чистой совестью. Не хватает золота — значит, сначала квесты.</p></section>`;
 }
+function spark(vals, w = 140, h = 34) {
+  if (vals.length < 2) return '';
+  const mn = Math.min(...vals), mx = Math.max(...vals), r = mx - mn || 1;
+  const pts = vals.map((v, i) => `${(i * w / (vals.length - 1)).toFixed(1)},${(h - 3 - (v - mn) / r * (h - 6)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#e6c8ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
 function weightChart() {
-  const w = state.weights.slice(-20);
-  if (w.length < 2) return `<p class="note" style="margin:0">${w.length ? `Последний вес: <b>${num(w[0].kg)} кг</b>. ` : ''}График появится после двух взвешиваний (квест по понедельникам).</p>`;
-  const min = Math.min(...w.map(x => x.kg)) - 1, max = Math.max(...w.map(x => x.kg)) + 1;
+  const g = L.goalProgress(state);
+  const goal = g ? `<div class="gbar" role="img" aria-label="Прогресс к цели ${Math.round(g.pct * 100)}%"><i style="width:${(g.pct * 100).toFixed(1)}%"></i></div>
+    <p class="note" style="margin:0">Сброшено <b>${kgTxt(g.lost)}</b> из ${kgTxt(g.need)} кг · цель <b>${kgTxt(g.goal)} кг</b> (меняется в Настройках)</p>` : '';
+  const w = U.weightTrend(state.weights).slice(-20);
+  if (w.length < 2) return `<p class="note" style="margin:0">${w.length ? `Последний вес: <b>${kgTxt(w[0].kg)} кг</b>. ` : ''}График появится после двух взвешиваний (квест по понедельникам).</p>${goal}`;
+  const all = w.flatMap(x => [x.kg, x.avg]);
+  const min = Math.min(...all) - 1, max = Math.max(...all) + 1;
   const X = i => 10 + i * (280 / (w.length - 1)), Y = kg => 10 + (max - kg) / (max - min) * 130;
   const pts = w.map((x, i) => `${X(i).toFixed(1)},${Y(x.kg).toFixed(1)}`).join(' ');
-  const first = w[0].kg, last = w[w.length - 1].kg, diff = Math.round((last - first) * 10) / 10;
-  return `<div class="row"><span class="big" style="font-size:32px">${num(last)}</span><span>кг</span><span class="${diff <= 0 ? 'ok' : 'bad'} disp">${diff > 0 ? '+' : ''}${num(diff)}</span></div>
-    <svg class="chart" viewBox="0 0 300 150" preserveAspectRatio="none" role="img" aria-label="График веса"><polygon points="10,150 ${pts} 290,150" fill="rgba(155,92,255,.16)"/>
-      <polyline points="${pts}" fill="none" stroke="#e6c8ff" stroke-width="2.5" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px #e05cff)"/></svg>`;
+  const avg = w.map((x, i) => `${X(i).toFixed(1)},${Y(x.avg).toFixed(1)}`).join(' ');
+  const first = w[0].avg, last = w[w.length - 1].avg, diff = Math.round((last - first) * 10) / 10;
+  return `<div class="row"><span class="big" style="font-size:32px">${kgTxt(w[w.length - 1].kg)}</span><span>кг</span><span class="${diff <= 0 ? 'ok' : 'bad'} disp">${diff > 0 ? '+' : ''}${kgTxt(diff)}</span><span class="note">по тренду</span></div>
+    <svg class="chart" viewBox="0 0 300 150" preserveAspectRatio="none" role="img" aria-label="График веса и тренда"><polygon points="10,150 ${avg} 290,150" fill="rgba(155,92,255,.16)"/>
+      <polyline points="${pts}" fill="none" stroke="rgba(230,200,255,.45)" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+      <polyline points="${avg}" fill="none" stroke="#e6c8ff" stroke-width="2.5" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px #e05cff)"/></svg>
+    <p class="note" style="margin:4px 0 0">Пунктир — взвешивания, линия — среднее по 4 последним: ей и верь.</p>${goal}`;
+}
+function bodyExtras() {
+  const ws = state.waist || [];
+  const wl = ws[ws.length - 1], wf = ws[0];
+  const waist = `<p class="note" style="margin:0">${wl ? `Талия: <b>${num(wl.cm)} см</b>${ws.length > 1 ? ` · с начала <b class="${wl.cm <= wf.cm ? 'ok' : 'bad'}">${wl.cm - wf.cm > 0 ? '+' : ''}${num(wl.cm - wf.cm)} см</b>` : ''}` : 'Талию меряем по понедельникам раз в 2 недели — весы не видят, как уходит жир и растут мышцы.'}</p>`;
+  const rw = (state.rewards || []).map((r, i) => `<div class="rw ${r.open ? '' : 'off'}"><div style="flex:1"><b>${esc(r.title)}</b><div class="note">${r.open ? (r.got ? 'Получено ✓' : 'Открыта — купи себе!') : `за −${kgTxt(r.kg)} кг`}</div></div>
+    ${r.open ? `<button data-act="claim" data-i="${i}" class="${r.got ? '' : 'cta gold'}">${r.got ? 'Отменить' : 'Получено'}</button>` : ''}</div>`).join('');
+  return `<section class="win"><p class="wt">ТЕЛО · ТАЛИЯ</p>${waist}</section>
+    <section class="win"><p class="wt">НАГРАДЫ ЗА КИЛОГРАММЫ</p>${rw || '<p class="note" style="margin:0">Добавь награды в Настройках.</p>'}</section>`;
+}
+function exProgress() {
+  const ids = Object.keys(T.EXERCISES).filter(id => T.history(state.workouts, id).length);
+  if (!ids.length) return '<p class="note" style="margin:0">Запиши первую тренировку — здесь появятся графики силы по каждому упражнению.</p>';
+  return `<div class="exg">${ids.map(id => {
+    const h = T.history(state.workouts, id), E = T.EXERCISES[id];
+    const last = h[h.length - 1].best, first = h[0].best;
+    const u = E.kind === 'db' ? 'кг (расч. макс.)' : E.kind === 'sec' ? 'с' : 'раз';
+    return `<div><b>${esc(E.name)}</b><span class="note">${kgTxt(last)} ${u}${h.length > 1 ? ` · <span class="${last >= first ? 'ok' : 'bad'}">${last - first >= 0 ? '+' : ''}${kgTxt(last - first)}</span>` : ''}</span>${spark(h.map(x => x.best))}</div>`;
+  }).join('')}</div>`;
 }
 function viewChron(key) {
   const cells = [];
@@ -728,6 +825,8 @@ function viewChron(key) {
   const cal = cells.map(c => `<span class="${state.days[c]?.cleared ? 'c' : (c < key && c >= state.startedAt ? 'x' : '')} ${c === key ? 't' : ''}">${Number(c.slice(8))}</span>`).join('');
   const tl = L.titles(state).map(t => `<div class="${t.got ? '' : 'off'}"><b>${esc(t.name)}</b><span class="note">${esc(t.desc)}</span></div>`).join('');
   return `<section class="win"><p class="wt">ТЕЛО · ВЕС</p>${weightChart()}</section>
+    ${bodyExtras()}
+    <section class="win"><p class="wt">СИЛА · УПРАЖНЕНИЯ</p>${exProgress()}</section>
     <section class="win"><p class="wt">28 ДНЕЙ</p><div class="cal">${cal}</div>
       <p class="note" style="margin:8px 0 0">Пройдено дней: <b>${num(state.counts.clears)}</b> · Лучшая серия: <b>${num(state.best)}</b> · Рейдов БЖЖ: <b>${num(state.counts.raids)}</b> · Боссов: <b>${num(state.counts.bosses)}</b></p></section>
     <section class="win"><p class="wt">ТИТУЛЫ</p><div class="titles">${tl}</div></section>`;
@@ -742,8 +841,17 @@ function viewSettings() {
       <label class="full row note"><input type="checkbox" id="t-opt-${i}" ${t.optional ? 'checked' : ''} style="min-height:auto"> необязательное ${t.raid ? '· рейд (только в дни БЖЖ)' : ''}
         <span class="sp"></span><button data-act="tdel" data-i="${i}">Удалить</button></label></div>`).join('');
   const days = [1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" data-bjj="${d}" ${state.bjjDays.includes(d) ? 'checked' : ''} style="min-height:auto">${WD[d]}</label>`).join('');
+  const tdays = [1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" data-train="${d}" ${(state.trainDays || []).includes(d) ? 'checked' : ''} style="min-height:auto">${WD[d]}</label>`).join('');
+  const g = L.goalProgress(state);
+  const rws = (state.rewards || []).map((r, i) => `<div class="rwe"><input id="r-title-${i}" value="${esc(r.title)}" aria-label="Награда"><input type="number" inputmode="decimal" id="r-kg-${i}" value="${kgTxt(r.kg).replace(',', '.')}" aria-label="Сколько кг сбросить"><button data-act="rdel" data-i="${i}" aria-label="Удалить награду">×</button></div>`).join('');
   return `<section class="win"><p class="wt">ЗВУК</p><label class="sw"><input type="checkbox" id="snd" ${sound ? 'checked' : ''} style="min-height:auto"> Звуки Системы</label></section>
     <section class="win"><p class="wt">ДНИ БЖЖ</p><div class="days">${days}</div><p class="note">В эти дни появляется обязательный рейд «Тренировка БЖЖ».</p></section>
+    <section class="win"><p class="wt">ДНИ ТРЕНИРОВОК</p><div class="days">${tdays}</div><p class="note">Тренировки А и Б по очереди, по 3 подхода. Лучше 3 дня в неделю, не подряд.</p></section>
+    <section class="win"><p class="wt">ЦЕЛЬ И НАГРАДЫ</p>
+      <label class="note">Цель веса, кг <input type="number" inputmode="decimal" id="goal" value="${state.goalKg ?? ''}" placeholder="${g ? kgTxt(g.goal) : 'например 110'}" style="width:100px;margin-left:8px"></label>
+      <p class="note" style="margin:12px 0 6px">Награды в реальной жизни — открываются, когда сбросишь столько кг от максимума:</p>
+      ${rws}
+      <div class="row" style="margin-top:8px"><button data-act="radd">+ Награда</button><span class="sp"></span><button class="cta" data-act="gsave">Сохранить</button></div></section>
     <section class="win"><p class="wt">ШАБЛОНЫ ЗАДАНИЙ</p>${tpls}
       <div class="row" style="margin-top:10px"><button data-act="tadd">+ Задание</button><span class="sp"></span><button class="cta" data-act="tsave">Сохранить</button></div>
       <p class="note">Начни с малого. Держится серия неделю — подними цель.</p></section>
@@ -787,7 +895,7 @@ function render() {
   for (const b of document.querySelectorAll('nav button')) {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
-  const qs = L.questsForDay(state, key), day = state.days[key] || { done: {} };
+  const qs = L.questsForDay(state, key).filter(q => !q.optional), day = state.days[key] || { done: {} };
   const left = qs.filter(q => !day.done[q.id]).length;
   $('#dq').hidden = !left; $('#dq').textContent = left;
   $('#dc').hidden = !state.chests.length; $('#dc').textContent = state.chests.length;
@@ -828,6 +936,28 @@ document.addEventListener('click', async ev => {
     const r = L.toggleQuest(state, key, id, now, inp ? inp.value.replace(',', '.') : undefined);
     if (r.state?.days?.[key]?.done?.[id]) pendingLit.add(id); else pendingLit.delete(id);
     commit(r, `.chk[data-id="${CSS.escape(id)}"]`);
+  }
+  if (act === 'sadd') {
+    const ex = b.dataset.ex, q = L.questsForDay(state, key).find(x => x.id === 'workout');
+    if (!q) return;
+    const kgI = document.getElementById('w-kg-' + ex), rI = document.getElementById('w-reps-' + ex);
+    const w = T.addSet(state.workouts, key, q.program, ex, { kg: kgI ? kgI.value.replace(',', '.') : 0, reps: rI.value });
+    if (!w) { toast('Проверь подход', T.EXERCISES[ex].kind === 'db' ? 'Вес 0–30 кг на гантель и повторы больше нуля.' : 'Нужно число больше нуля.'); (rI.value ? kgI : rI)?.focus(); return; }
+    state.workouts = w; save(); SFX.quest(); render();
+    return;
+  }
+  if (act === 'sdel') { state.workouts = T.removeSet(state.workouts, key, b.dataset.ex, Number(b.dataset.i)); save(); render(); return; }
+  if (act === 'minon' || act === 'minoff') {
+    const r = L.setMinimal(state, key, act === 'minon');
+    if (r.ok) toast(act === 'minon' ? 'Тяжёлый день' : 'Обычный день', act === 'minon' ? 'Сделай минимум — серия сохранится.' : 'Полный список заданий вернулся.');
+    commit(r); return;
+  }
+  if (act === 'claim') { state = L.claimReward(state, Number(b.dataset.i)); save(); render(); return; }
+  if (act === 'radd') { readGoals(); state.rewards = [...(state.rewards || []), { title: 'Новая награда', kg: 10, open: false, got: false }]; save(); render(); return; }
+  if (act === 'rdel') { readGoals(); state.rewards = state.rewards.filter((_, i) => i !== Number(b.dataset.i)); save(); render(); return; }
+  if (act === 'gsave') {
+    readGoals();
+    save(); render(); toast('Сохранено', 'Цель и награды обновлены.'); return;
   }
   if (act === 'alloc') { const r = L.allocate(state, b.dataset.stat); if (r.ok) SFX.quest(); commit(r); }
   if (act === 'collect') {
@@ -876,6 +1006,12 @@ document.addEventListener('click', async ev => {
 });
 document.addEventListener('change', ev => {
   if (ev.target.id === 'snd') { sound = ev.target.checked; try { localStorage.setItem('hs-sound', sound ? '1' : '0'); } catch {} return; }
+  const td = ev.target.dataset?.train;
+  if (td !== undefined) {
+    const n = Number(td);
+    state.trainDays = ev.target.checked ? [...new Set([...(state.trainDays || []), n])] : (state.trainDays || []).filter(x => x !== n);
+    save(); return;
+  }
   const d = ev.target.dataset?.bjj;
   if (d === undefined) return;
   const n = Number(d);
@@ -886,6 +1022,16 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.id?.startsWith('v-')) ev.target.nextElementSibling?.click();
   if (ev.key === 'Escape' && queue.length) closeOverlay();
 });
+function readGoals() {
+  const gi = document.getElementById('goal');
+  if (gi) { const v = Number(gi.value.replace(',', '.')); state.goalKg = gi.value && v >= 30 && v <= 300 ? v : null; }
+  state.rewards = (state.rewards || []).map((r, i) => {
+    const t = document.getElementById('r-title-' + i), k = document.getElementById('r-kg-' + i);
+    if (!t) return r;
+    const kg = Number(k.value.replace(',', '.'));
+    return { ...r, title: t.value.trim() || r.title, kg: kg > 0 && kg <= 150 ? kg : r.kg };
+  });
+}
 function readTemplates() {
   state.templates = state.templates.map((t, i) => {
     const g = id => document.getElementById(`t-${id}-${i}`);
