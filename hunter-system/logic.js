@@ -115,6 +115,9 @@ export function toggleQuest(state, key, questId, now, value) {
     return { state: s, events: [{ type: 'undo', questId }] };
   }
 
+  if (quest.weigh && !(Number(value) >= 30 && Number(value) <= 300)) {
+    return { state, events: [{ type: 'short', questId }] };
+  }
   if (quest.target && !(Number(value) >= quest.target)) {
     return { state, events: [{ type: 'short', questId, need: quest.target }] };
   }
@@ -128,6 +131,7 @@ export function toggleQuest(state, key, questId, now, value) {
   s.lastTrained[quest.stat] = key;
   events.push({ type: 'xp', questId, xp: grant.xp, stat: quest.stat });
   addXp(s, grant.xp, events);
+  if (quest.weigh) applyWeight(s, key, Number(value), events);
 
   const required = questsForDay(s, key).filter(q => !q.optional);
   if (!day.cleared && required.every(q => day.done[q.id])) {
@@ -236,4 +240,38 @@ export function allocate(state, stat) {
   const s = clone(state);
   s.points -= 1; s.alloc[stat] += 1;
   return { state: s, ok: true };
+}
+
+// ---- Вес, экспорт/импорт ----
+
+function applyWeight(s, key, kg, events) {
+  const others = s.weights.filter(w => w.key !== key);
+  const min = others.length ? Math.min(...others.map(w => w.kg)) : null;
+  s.weights = [...others, { key, kg }].sort((a, b) => (a.key < b.key ? -1 : 1));
+  if (min !== null && kg < min) {
+    s.stats.end += 1;
+    events.push({ type: 'record', kg, drop: Math.round((min - kg) * 10) / 10 });
+    addXp(s, 100, events);
+  }
+}
+
+export function logWeight(state, key, kg) {
+  const s = clone(state);
+  const events = [];
+  applyWeight(s, key, Number(kg), events);
+  return { state: s, events };
+}
+
+export const exportState = state => JSON.stringify(state);
+
+export function importState(json) {
+  let obj;
+  try { obj = typeof json === 'string' ? JSON.parse(json) : json; } catch { return null; }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj) || typeof obj.v !== 'number') return null;
+  const base = newState(new Date());
+  const out = { ...base, ...obj };
+  for (const k of ['stats', 'alloc', 'lastTrained', 'gear']) out[k] = { ...base[k], ...(obj[k] || {}) };
+  for (const k of ['templates', 'bjjDays', 'weights']) if (!Array.isArray(out[k])) out[k] = base[k];
+  if (!out.days || typeof out.days !== 'object') out.days = {};
+  return out;
 }
