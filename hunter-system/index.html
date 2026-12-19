@@ -67,7 +67,6 @@ input,select,textarea{font-size:16px;background:#060c18;border:1px solid var(--l
 .skins div.cur{border-color:var(--sys2);box-shadow:inset 0 0 16px rgba(63,169,255,.3)}
 .skins img{display:block;width:100%;height:120px;object-fit:contain}
 .skins .off img{filter:brightness(0) drop-shadow(0 0 4px rgba(63,169,255,.6))}
-.fighter .heroimg{width:78%;margin:0 auto;filter:drop-shadow(0 0 8px rgba(63,169,255,.6))}
 @keyframes breathe{50%{transform:scaleY(1.015) translateY(-2px)}}
 .scene .aura{position:absolute;left:50%;bottom:6px;width:250px;height:270px;margin-left:-125px;background:radial-gradient(50% 55% at 50% 60%,var(--aura),transparent 70%);animation:pulse 2.4s ease-in-out infinite;filter:blur(4px)}
 @keyframes pulse{50%{opacity:.6;transform:scale(1.04)}}
@@ -95,26 +94,8 @@ input,select,textarea{font-size:16px;background:#060c18;border:1px solid var(--l
 .prog{display:flex;gap:4px;margin:8px 0 12px}
 .prog i{flex:1;height:6px;background:#0b1a33;transform:skewX(-20deg)}
 .prog i.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-.arena{position:relative;height:230px;overflow:hidden;margin:-4px -4px 10px;background:var(--arena)}
-.arena .ground{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 30px)}
-.fighter{position:absolute;bottom:10px;left:5%;width:110px}
-.fighter.atk{animation:lunge .35s ease-out}
-@keyframes lunge{40%{transform:translateX(55px) rotate(4deg)}}
-.mob{position:absolute;bottom:14px;right:3%;width:150px;transition:opacity .3s,transform .3s}
-.mob.hit{animation:shake .25s}
-@keyframes shake{25%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
-.mob.dead{opacity:0;transform:scale(.6)}
-.mob.spawn{animation:spawn .4s ease-out}
-@keyframes spawn{from{opacity:0;transform:translateY(20px) scale(.7)}}
-.mobhp{position:absolute;right:6%;bottom:172px;width:125px;height:6px;background:#1a0710;border:1px solid rgba(255,77,109,.6)}
-.mobhp i{display:block;height:100%;background:var(--bad);transition:width .2s}
-.dmg{position:absolute;font:20px "Russo One";color:#fff;text-shadow:0 0 8px var(--sys),0 2px 0 #000;pointer-events:none;animation:dmg .9s ease-out forwards;white-space:nowrap}
-.dmg.crit{color:var(--gold);font-size:24px;text-shadow:0 0 10px var(--gold),0 2px 0 #000}
-@keyframes dmg{to{transform:translateY(-60px);opacity:0}}
-.slash{position:absolute;right:10%;bottom:50px;width:90px;height:90px;pointer-events:none;animation:slash .3s ease-out forwards}
-@keyframes slash{from{opacity:1;transform:scale(.6) rotate(-20deg)}to{opacity:0;transform:scale(1.2) rotate(10deg)}}
-.arena .kc{position:absolute;left:10px;top:8px;font:12px "Russo One";color:var(--dim)}
-.arena .gn{position:absolute;right:10px;top:8px;font:12px "Russo One"}
+.arena{display:block;width:calc(100% + 8px);height:280px;margin:-4px -4px 10px;touch-action:manipulation;cursor:pointer;background:#040814}
+.herocv{position:absolute;left:50%;bottom:18px;width:220px;height:360px;margin-left:-110px}
 .gate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;margin-bottom:8px;background:rgba(8,18,38,.6);border:1px solid rgba(63,169,255,.15)}
 .gate.cur{border-color:var(--sys);box-shadow:inset 0 0 20px rgba(63,169,255,.15)}
 .gate.lock{opacity:.6}
@@ -203,6 +184,7 @@ textarea{width:100%;min-height:90px}
 
 <script type="module">
 import * as L from './logic.js';
+import { createArena, createIdleHero } from './arena.js';
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -298,6 +280,14 @@ const SFX = {
   level: () => tone([523, 659, 784, 1047, 1319], 0.25, 'triangle', 0.08, 0.09),
   chest: () => tone([392, 523, 659, 880, 1175], 0.2, 'sine', 0.07, 0.08),
   boss: () => tone([196, 147, 110, 587, 784], 0.3, 'sawtooth', 0.04, 0.12),
+};
+const FIGHT_SFX = {
+  hit: () => tone([180 + Math.random() * 40], 0.06, 'square', 0.025),
+  crit: () => tone([140, 520], 0.09, 'sawtooth', 0.03, 0.03),
+  kill: () => tone([660, 880, 1320], 0.08, 'triangle', 0.04, 0.05),
+  dash: () => tone([900], 0.04, 'sine', 0.012),
+  warn: () => tone([220, 200], 0.1, 'sawtooth', 0.02, 0.08),
+  clash: () => tone([1200, 600], 0.06, 'square', 0.02, 0.02),
 };
 
 // ---------- Эффекты ----------
@@ -405,6 +395,7 @@ document.addEventListener('error', e => {
   wrap.innerHTML = el.dataset.fb === 'hero' ? hunterSvg(el.classList.contains('dim')) : mobSvg(el.dataset.id);
   el.replaceWith(wrap.firstElementChild);
 }, true);
+const svgUrl = svg => 'data:image/svg+xml,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 function hunterSvg(dim) {
   const eye = dim ? '#6f84a8' : '#8fe3ff';
   return `<svg viewBox="0 0 200 260" role="img" aria-label="Охотник">
@@ -515,7 +506,7 @@ function viewHunter(key) {
   return `
   <div class="scene" style="--aura:rgba(63,169,255,${aura})">
     ${portalSvg(RC[state.gate] || RC.E)}<div class="floor"></div><div class="aura"></div>${parts}
-    <div class="hero">${heroArt(cool.length > 2)}</div>
+    <canvas class="herocv" id="herocv" data-dim="${cool.length > 2 ? 1 : ''}" role="img" aria-label="Твой охотник"></canvas>
     <div class="tag"><div class="note">Серия</div><div class="disp">${num(state.streak)} <span style="font-size:13px" class="dim">дн.</span></div></div>
     <div class="pw"><div class="note">Сила</div><div class="big" style="font-size:36px">${fmt(p)}</div></div>
     <div class="nm">ОХОТНИК РАНГА ${L.rankFor(state.level)}</div>
@@ -570,12 +561,7 @@ function viewGates(key, now) {
   }).join('');
   return `
   <section class="win" style="padding-top:12px"><p class="wt">${esc(gate.name.toUpperCase())}</p>
-    <div class="arena" style="--arena:radial-gradient(60% 70% at 72% 60%,${c}33,transparent 70%),linear-gradient(180deg,#040814,#0a1428)">
-      <div class="ground"></div><div class="kc" id="kc">УБИТО: 0</div><div class="gn" style="color:${c}">${esc(MOBS[gate.id].n)}</div>
-      <div class="fighter" id="fighter">${heroArt(false)}</div>
-      <div class="mobhp"><i id="mobhp" style="width:100%"></i></div>
-      <div class="mob" id="mob">${mobArt(gate.id)}</div>
-    </div>
+    <canvas class="arena" id="arena" role="img" aria-label="Бой во вратах: ${esc(MOBS[gate.id].n)}. Тапни — удар навыком."></canvas>
     <div class="row" style="justify-content:center;font:20px 'Russo One'" id="loot"><span class="g"><i class="coin"></i> ${fmt(loot.gold)}</span><span class="m"><i class="gem"></i> ${fmt(loot.mana)}</span></div>
     <p class="note" style="text-align:center;margin:2px 0 10px" id="lootinfo">${lootInfo(loot)}</p>
     <button class="cta gold" style="width:100%" data-act="collect" id="collect">СОБРАТЬ ДОБЫЧУ</button>
@@ -651,40 +637,26 @@ function viewSettings() {
 }
 
 // ---------- Бой во Вратах (визуальный) ----------
-let battle = null;
-function stopBattle() { if (battle) { clearInterval(battle); battle = null; } }
+let battle = null, idle = null;
+function stopBattle() { battle?.destroy(); battle = null; idle?.destroy(); idle = null; }
 function startBattle(key) {
-  stopBattle();
-  if (reduce) return;
+  const cv = $('#arena');
+  if (!cv) return;
   const gate = L.GATES.find(g => g.id === state.gate) || L.GATES[0];
   const p = L.power(state, key);
-  const maxHp = gate.req * 6;
-  let hp = maxHp, kills = 0;
-  battle = setInterval(() => {
-    const f = $('#fighter'), m = $('#mob'), bar = $('#mobhp'), arena = document.querySelector('.arena');
-    if (!f || !m || !arena) { stopBattle(); return; }
-    f.classList.remove('atk'); void f.offsetWidth; f.classList.add('atk');
-    const crit = Math.random() < 0.15;
-    const dmg = Math.max(1, Math.round(p * (0.8 + Math.random() * 0.5) * (crit ? 2 : 1)));
-    setTimeout(() => {
-      if (!m.isConnected) return;
-      hp -= dmg;
-      m.classList.remove('hit', 'spawn'); void m.offsetWidth; m.classList.add('hit');
-      const t = document.createElement('div');
-      t.className = 'dmg' + (crit ? ' crit' : ''); t.textContent = (crit ? 'КРИТ ' : '') + dmg;
-      t.style.right = (8 + Math.random() * 18) + '%'; t.style.bottom = (110 + Math.random() * 40) + 'px';
-      arena.append(t); setTimeout(() => t.remove(), 900);
-      const sl = document.createElement('div');
-      sl.className = 'slash'; sl.innerHTML = '<svg viewBox="0 0 90 90"><path d="M10 80 80 10" stroke="#bff0ff" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 0 8px #3fa9ff)"/></svg>';
-      arena.append(sl); setTimeout(() => sl.remove(), 300);
-      if (hp <= 0) {
-        kills++; $('#kc').textContent = 'УБИТО: ' + kills;
-        m.classList.add('dead'); sparks(m, '#ffcc4d', 10);
-        setTimeout(() => { if (!m.isConnected) return; hp = maxHp; m.classList.remove('dead', 'hit'); void m.offsetWidth; m.classList.add('spawn'); bar.style.width = '100%'; }, 500);
-      }
-      bar.style.width = Math.max(0, hp / maxHp * 100) + '%';
-    }, 150);
-  }, p >= gate.req ? 1100 : 2000);
+  const k = skinFor(L.rankFor(state.level));
+  battle = createArena(cv, {
+    heroSrc: `img/hero-${k.id}.webp`, heroFallback: svgUrl(hunterSvg(false)),
+    mobSrc: `img/mob-${gate.id}.webp`, mobFallback: svgUrl(mobSvg(gate.id)),
+    color: RC[gate.id], name: MOBS[gate.id].n, power: p, req: gate.req, fast: p >= gate.req,
+    seed: gate.id.charCodeAt(0), reduce, sound: kind => FIGHT_SFX[kind]?.(),
+  });
+}
+function startIdle() {
+  const cv = $('#herocv');
+  if (!cv) return;
+  const k = skinFor(L.rankFor(state.level)), dim = !!cv.dataset.dim;
+  idle = createIdleHero(cv, { src: `img/hero-${k.id}.webp`, fallback: svgUrl(hunterSvg(dim)), dim, reduce });
 }
 
 function render() {
@@ -701,6 +673,7 @@ function render() {
   $('#dq').hidden = !left; $('#dq').textContent = left;
   $('#dc').hidden = !state.chests.length; $('#dc').textContent = state.chests.length;
   if (tab === 'gates') startBattle(key);
+  if (tab === 'hunter') startIdle();
 }
 function typeTitle() {
   const typed = document.querySelector('[data-type]');
