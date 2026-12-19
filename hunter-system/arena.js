@@ -49,7 +49,8 @@ function tinted(s, color) {
 // cx — центр, by — линия земли. o: lean, breath, sway, t, sx, sy, alpha, src
 function drawWarp(ctx, s, cx, by, o) {
   const src = o.src || s.c;
-  const N = 28, sw = src.width, sh = src.height;
+  // полупрозрачные наложения (вспышка, блок, призраки) не видно в деталях — им хватает меньше полос
+  const N = (o.alpha ?? 1) < 1 ? 12 : 28, sw = src.width, sh = src.height;
   const Wd = s.w * (o.sx || 1), Hd = s.h * (o.sy || 1);
   const br = o.breath || 0, lean = o.lean || 0, sway = o.sway || 0, t = o.t || 0;
   const base = by + s.pad * (o.sy || 1); // нижний отступ спрайта уходит под землю
@@ -119,10 +120,13 @@ export function createArena(canvas, opts) {
   const hero = { x: 0, x0: 0, y: 0, lean: 0, st: 'idle', tm: 0.6, combo: 0, n: 0, ghosts: [], special: false, block: 0 };
   const mob = { x: 0, x0: 0, lean: 0, kb: 0, flash: 0, squash: 0, hp: 1, max: 1, chip: 1, st: 'idle', tm: 4 + Math.random() * 2, alpha: 1, rise: 0, warn: 0 };
   let kills = 0, hitstop = 0, shake = 0, flashScr = 0, skillCd = 0, tapped = false;
+  let slow = 0, zoom = 0, scroll = 0, scrollX = 0, combo = 0, comboT = 0, banner = null;
+  let ruins = null;
   const parts = [], texts = [], slashes = [], rings = [];
   const embers = Array.from({ length: 22 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 1.6, v: 6 + Math.random() * 14, ph: i }));
 
-  mob.max = mob.hp = mob.chip = Math.max(10, opts.req * 6);
+  const mobMax = () => Math.max(10, opts.power * (3 + Math.random() * 1.8));
+  mob.max = mob.hp = mob.chip = mobMax();
 
   function layout() {
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -156,7 +160,7 @@ export function createArena(canvas, opts) {
       S.mobR = tinted(S.mob, '#ff2a4a');
       sample(w, h);
     }
-    bg = drawBg();
+    bg = drawBg(); sceneAt = NaN;
   }
 
   // Точки силуэта монстра: из них он рассыпается при смерти.
@@ -164,7 +168,7 @@ export function createArena(canvas, opts) {
     points = [];
     try {
       const c = document.createElement('canvas');
-      const step = 5;
+      const step = 7; // ~вдвое меньше частиц: монстры гибнут часто
       c.width = Math.ceil(w); c.height = Math.ceil(h);
       const x = c.getContext('2d', { willReadFrequently: true });
       x.drawImage(mobImg, 0, 0, c.width, c.height);
@@ -176,41 +180,88 @@ export function createArena(canvas, opts) {
     } catch { points = []; }
   }
 
+  // фон с запасом 8px по краям (для тряски) и ровно в пиксели экрана: копия 1:1 без пересэмплирования
+  const PAD = 8;
   function drawBg() {
     const c = document.createElement('canvas');
-    c.width = W * dpr; c.height = H * dpr;
+    c.width = (W + PAD * 2) * dpr; c.height = (H + PAD * 2) * dpr;
     const x = c.getContext('2d');
-    x.scale(dpr, dpr);
+    x.scale(dpr, dpr); x.translate(PAD, PAD);
     let g = x.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#07030f'); g.addColorStop(0.7, '#1a0b30'); g.addColorStop(1, '#050210');
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = g; x.fillRect(-PAD, -PAD, W + PAD * 2, H + PAD * 2);
     g = x.createRadialGradient(W * 0.72, H * 0.55, 10, W * 0.72, H * 0.55, W * 0.6);
     g.addColorStop(0, color + '55'); g.addColorStop(1, 'transparent');
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    // далёкие руины
-    const r = seeded(opts.seed || 7);
-    for (let layer = 0; layer < 2; layer++) {
-      x.fillStyle = layer ? 'rgba(24,10,44,.95)' : 'rgba(40,18,64,.7)';
-      x.beginPath(); x.moveTo(0, ground);
+    x.fillStyle = g; x.fillRect(-PAD, -PAD, W + PAD * 2, H + PAD * 2);
+    // пол
+    g = x.createLinearGradient(0, ground, 0, H);
+    g.addColorStop(0, '#1e0d3a'); g.addColorStop(1, '#050210');
+    x.fillStyle = g; x.fillRect(-PAD, ground, W + PAD * 2, H - ground + PAD);
+    // далёкие руины — отдельным слоем: он едет, когда охотник бежит
+    const RB = Math.min(ground, 140);
+    ruins = [0, 1].map(layer => {
+      const rc = document.createElement('canvas');
+      // слой хранит только полосу с руинами, а не всё небо: меньше пикселей на кадр бега
+      rc.width = W * dpr; rc.height = (RB + 2) * dpr;
+      const y = rc.getContext('2d'); y.scale(dpr, dpr); y.translate(0, RB - ground);
+      const r = seeded((opts.seed || 7) + layer * 13);
+      y.fillStyle = layer ? 'rgba(24,10,44,.95)' : 'rgba(40,18,64,.7)';
+      y.beginPath(); y.moveTo(0, ground);
       let px = 0;
       while (px < W) {
         const w = 14 + r() * 40, h = (layer ? 30 : 55) + r() * (layer ? 50 : 70);
-        x.lineTo(px, ground - h * (r() < 0.3 ? 0.4 : 1)); x.lineTo(px + w * 0.15, ground - h - 6 * r());
-        x.lineTo(px + w * 0.85, ground - h); x.lineTo(px + w, ground - h * 0.3);
+        y.lineTo(px, ground - h * (r() < 0.3 ? 0.4 : 1)); y.lineTo(px + w * 0.15, ground - h - 6 * r());
+        y.lineTo(px + w * 0.85, ground - h); y.lineTo(Math.min(W, px + w), ground - h * 0.3);
         px += w + r() * 12;
       }
-      x.lineTo(W, ground); x.closePath(); x.fill();
-    }
-    // пол с перспективной сеткой
-    g = x.createLinearGradient(0, ground, 0, H);
-    g.addColorStop(0, '#1e0d3a'); g.addColorStop(1, '#050210');
-    x.fillStyle = g; x.fillRect(0, ground, W, H - ground);
-    x.strokeStyle = color + '33'; x.lineWidth = 1;
-    for (let i = -12; i <= 12; i++) { x.beginPath(); x.moveTo(W / 2 + i * 18, ground); x.lineTo(W / 2 + i * 70, H); x.stroke(); }
-    for (let i = 1; i < 5; i++) { const y = ground + (H - ground) * (i / 5) ** 1.6; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
-    x.strokeStyle = color + '88'; x.beginPath(); x.moveTo(0, ground); x.lineTo(W, ground); x.stroke();
+      y.lineTo(W, ground); y.closePath(); y.fill();
+      return rc;
+    });
     return c;
   }
+  // сцена (небо, руины, пол) кешируется: перерисовывается, только когда фон едет
+  let scene = null, sceneAt = NaN, lastSx = 0;
+  function paintScene(x, sx) {
+    x.drawImage(bg, -PAD, -PAD, W + PAD * 2, H + PAD * 2);
+    ruins.forEach((rc, i) => {
+      const off = Math.round((sx * (i ? 0.55 : 0.25)) % W);
+      const h = rc.height / dpr, top = ground - h + 2;
+      x.drawImage(rc, -off, top, W, h);
+      if (off) x.drawImage(rc, W - off, top, W, h);
+    });
+    // перспективная сетка пола одним контуром; едет вместе с бегом
+    x.strokeStyle = color + '33'; x.lineWidth = 1;
+    const off = sx % 18;
+    x.beginPath();
+    for (let i = -14; i <= 14; i++) { const t = i * 18 - off; x.moveTo(W / 2 + t, ground); x.lineTo(W / 2 + t * 70 / 18, H); }
+    for (let i = 1; i < 5; i++) { const y = ground + (H - ground) * (i / 5) ** 1.6; x.moveTo(0, y); x.lineTo(W, y); }
+    x.stroke();
+    x.strokeStyle = color + '88'; x.beginPath(); x.moveTo(0, ground); x.lineTo(W, ground); x.stroke();
+  }
+  // свечение текста обводкой: shadowBlur на телефоне слишком дорог для каждого кадра
+  function glowText(str, x, y, col, glow) {
+    const a = ctx.globalAlpha;
+    ctx.lineJoin = 'round'; ctx.strokeStyle = glow;
+    ctx.globalAlpha = a * 0.22; ctx.lineWidth = 8; ctx.strokeText(str, x, y);
+    ctx.globalAlpha = a * 0.45; ctx.lineWidth = 4; ctx.strokeText(str, x, y);
+    ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillText(str, x, y);
+  }
+  function drawScene() {
+    if (!bg || !ruins) return;
+    if (!scene || scene.width !== (W + PAD * 2) * dpr || scene.height !== (H + PAD * 2) * dpr) {
+      scene = document.createElement('canvas'); scene.width = (W + PAD * 2) * dpr; scene.height = (H + PAD * 2) * dpr; sceneAt = NaN;
+    }
+    const sx = Math.round(scrollX);
+    // пока фон едет — рисуем прямо на экран; встал — один раз в кеш и дальше копия
+    if (sx !== lastSx) { lastSx = sx; sceneAt = NaN; paintScene(ctx, sx); return; }
+    if (sx !== sceneAt) {
+      const x = scene.getContext('2d');
+      x.setTransform(dpr, 0, 0, dpr, PAD * dpr, PAD * dpr);
+      paintScene(x, sx); sceneAt = sx;
+    }
+    ctx.drawImage(scene, -PAD, -PAD, W + PAD * 2, H + PAD * 2);
+  }
+
 
   // ---------- эффекты ----------
   function burst(x, y, n, col, speed = 220, life = 0.5, g = 500) {
@@ -219,14 +270,18 @@ export function createArena(canvas, opts) {
       parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.3, life, max: life, s: 1.5 + Math.random() * 2.5, c: col, g, add: true });
     }
   }
-  function text(x, y, s, kind) { texts.push({ x, y, s, kind, t: 0 }); }
+  function text(x, y, s, kind) {
+    for (const o of texts) if (o.t < 0.45 && Math.abs(o.x - x) < 70 && Math.abs(o.y - y) < 24) y = Math.min(y, o.y - 24);
+    texts.push({ x, y, s, kind, t: 0 });
+  }
   function slash(x, y, dir, big, col) { slashes.push({ x, y, dir, big, col, t: 0 }); }
 
   function hitMob(mult, label) {
     const crit = Math.random() < 0.15;
     const dmg = Math.max(1, Math.round(opts.power * (0.8 + Math.random() * 0.5) * (crit ? 2 : 1) * mult));
     mob.hp -= dmg;
-    mob.flash = 1; mob.kb = 16 * mult; mob.squash = 0.09;
+    mob.flash = 1; mob.kb = 16 * mult; mob.squash = 0.09; mob.lean = 0.12 * mult;
+    combo++; comboT = 1.6;
     hitstop = crit || mult > 1 ? 0.11 : 0.06;
     shake = crit || mult > 1 ? 9 : 4;
     const hy = ground - (S.mob ? (S.mob.h - S.mob.pad * 2) * 0.55 : 60);
@@ -238,7 +293,7 @@ export function createArena(canvas, opts) {
   }
 
   function die() {
-    mob.st = 'die'; mob.tm = 1.1; mob.hp = 0;
+    mob.st = 'die'; mob.tm = 0.55; mob.hp = 0;
     kills++;
     opts.sound?.('kill');
     const sh = S.mob ? S.mob.h - S.mob.pad * 2 : 120;
@@ -247,8 +302,8 @@ export function createArena(canvas, opts) {
     }
     if (!points.length) burst(mob.x, ground - 60, 40, '#ff6b8a', 260, 0.8);
     for (let i = 0; i < 8; i++) parts.push({ x: mob.x, y: ground - 60, vx: (Math.random() - 0.5) * 220, vy: -200 - Math.random() * 160, life: 1, max: 1, s: 4, c: '#ffcc4d', g: 600, coin: true, add: true });
-    text(mob.x, ground - sh - 10, 'ПОВЕРЖЕН', 'kill');
-    flashScr = 0.35; shake = 10; hitstop = 0.14;
+    banner = { s: 'ПОВЕРЖЕН', t: 0 };
+    flashScr = 0.35; shake = 10; hitstop = 0.05; slow = 0.35; zoom = 1;
   }
 
   // ---------- логика героя ----------
@@ -258,8 +313,11 @@ export function createArena(canvas, opts) {
     const reach = (S.mob ? (S.mob.w - S.mob.pad * 2) * 0.42 : 50) + (S.hero ? (S.hero.w - S.hero.pad * 2) * 0.35 : 30);
     const target = mob.x - reach;
     switch (hero.st) {
-      case 'idle':
-        hero.lean = lerp(hero.lean, 0, dt * 8);
+      case 'idle': {
+        const run = mob.st === 'die' || mob.st === 'enter';
+        hero.lean = lerp(hero.lean, run ? 0.14 : 0, dt * 8);
+        hero.y = run ? -Math.abs(Math.sin(T * 13)) * 6 : lerp(hero.y, 0, dt * 12);
+        if (run && Math.random() < 0.3) parts.push({ x: hero.x - 10, y: ground - 2, vx: -60 - Math.random() * 60, vy: -20 - Math.random() * 30, life: 0.4, max: 0.4, s: 2.5, c: '#a596c4', g: 120 });
         if (hero.tm <= 0 && mob.st === 'idle') {
           hero.n++;
           hero.special = tapped || hero.n % 6 === 0;
@@ -268,6 +326,7 @@ export function createArena(canvas, opts) {
           opts.sound?.('dash');
         } else if (hero.tm <= 0) hero.tm = 0.2;
         break;
+      }
       case 'dash': {
         const d = hero.special ? 0.3 : 0.17, k = easeIn(1 - hero.tm / d);
         hero.x = lerp(hero.from, target, k);
@@ -298,7 +357,7 @@ export function createArena(canvas, opts) {
         hero.lean = lerp(hero.lean, 0.26, dt * 26);
         hero.y = lerp(hero.y, 0, dt * 18);
         if (hero.tm <= 0) {
-          if (!hero.special && hero.combo < 2 && mob.st === 'idle' && Math.random() < 0.4) { hero.combo++; hero.st = 'wind'; hero.tm = 0.06; }
+          if (!hero.special && hero.combo < 3 && mob.st === 'idle') { hero.combo++; hero.st = 'wind'; hero.tm = 0.1 + Math.random() * 0.08; }
           else { hero.combo = 0; hero.st = 'back'; hero.tm = 0.28; hero.from = hero.x; }
         }
         break;
@@ -307,7 +366,7 @@ export function createArena(canvas, opts) {
         hero.x = lerp(hero.from, hero.x0, k);
         hero.y = -Math.sin(k * Math.PI) * 14;
         hero.lean = lerp(hero.lean, -0.05, dt * 10);
-        if (hero.tm <= 0) { hero.st = 'idle'; hero.x = hero.x0; hero.y = 0; hero.tm = period - 0.6 + Math.random() * 0.3; }
+        if (hero.tm <= 0) { hero.st = 'idle'; hero.x = hero.x0; hero.y = 0; hero.tm = Math.max(0.25, period - 0.85) + Math.random() * 0.2; }
         break;
       }
       case 'dodge': {
@@ -382,16 +441,20 @@ export function createArena(canvas, opts) {
       case 'die':
         mob.alpha = Math.max(0, mob.alpha - dt * 9);
         if (mob.tm <= 0) {
-          mob.st = 'spawn'; mob.tm = 0.7; mob.alpha = 0; mob.rise = 1;
-          mob.hp = mob.chip = mob.max; mob.x = mob.x0;
-          rings.push({ x: mob.x0, y: ground, t: 0, max: 0.7, r: 70, c: color, flat: true });
+          mob.st = 'enter'; mob.tm = 0.6; mob.alpha = 1; mob.rise = 0;
+          mob.max = mob.hp = mob.chip = mobMax(); mob.x = W + 90;
         }
         break;
-      case 'spawn': {
-        const k = 1 - mob.tm / 0.7;
-        mob.rise = 1 - easeOut(k); mob.alpha = clamp(k * 2, 0, 1);
-        if (Math.random() < 0.6) burst(mob.x0 + (Math.random() - 0.5) * 80, ground, 1, color, 90, 0.6, -80);
-        if (mob.tm <= 0) { mob.st = 'idle'; mob.rise = 0; mob.alpha = 1; mob.tm = 2.5 + Math.random() * 2; }
+      case 'enter': {
+        const k = easeOut(1 - mob.tm / 0.6);
+        mob.x = lerp(W + 90, mob.x0, k);
+        mob.lean = -0.08 * (1 - k);
+        if (mob.tm <= 0) {
+          mob.st = 'idle'; mob.x = mob.x0; mob.lean = 0; mob.tm = 1 + Math.random() * 1.2;
+          burst(mob.x0, ground, 14, '#a596c4', 120, 0.5, 200);
+          rings.push({ x: mob.x0, y: ground, t: 0, max: 0.5, r: 60, c: color, flat: true });
+          shake = 3;
+        }
         break;
       }
     }
@@ -402,7 +465,15 @@ export function createArena(canvas, opts) {
   function update(dt) {
     T += dt;
     skillCd = Math.max(0, skillCd - dt);
+    const raw = dt;
     if (hitstop > 0) { hitstop -= dt; dt *= 0.05; }
+    else if (slow > 0) { slow -= raw; dt *= 0.3; }
+    zoom = Math.max(0, zoom - raw * 2.2);
+    const running = mob.st === 'die' || mob.st === 'enter';
+    scroll = lerp(scroll, running ? 320 : 0, raw * 5); if (!running && scroll < 4) scroll = 0;
+    scrollX += scroll * raw;
+    comboT -= raw; if (comboT <= 0) combo = 0;
+    if (banner) { banner.t += raw; if (banner.t > 1.1) banner = null; }
     heroUpdate(dt); mobUpdate(dt);
     for (const p of parts) {
       p.life -= dt; p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -429,9 +500,11 @@ export function createArena(canvas, opts) {
 
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sx = (Math.random() - 0.5) * shake, sy = (Math.random() - 0.5) * shake;
+    // тряска по целым пикселям экрана — копии фона и спрайтов остаются 1:1
+    const sx = Math.round((Math.random() - 0.5) * shake * dpr) / dpr, sy = Math.round((Math.random() - 0.5) * shake * dpr) / dpr;
     ctx.translate(sx, sy);
-    if (bg) ctx.drawImage(bg, -8, -8, W + 16, H + 16);
+    if (zoom > 0) { const z = 1 + 0.09 * easeOut(zoom), fx = mob.x0, fy = ground - 60; ctx.translate(fx, fy); ctx.scale(z, z); ctx.translate(-fx, -fy); }
+    drawScene();
     // туман
     for (let i = 0; i < 3; i++) {
       const fx = ((T * (8 + i * 5) + i * 140) % (W + 300)) - 150, fy = ground - 20 - i * 18;
@@ -476,8 +549,8 @@ export function createArena(canvas, opts) {
         ctx.shadowBlur = 0;
       }
       // полоса здоровья
-      if (mob.st !== 'die' && mob.st !== 'spawn') {
-        const bw = Math.min(130, mw * 0.8), bx = mob.x0 - bw / 2, byy = ground - (S.mob.h - S.mob.pad * 2) - 12;
+      if (mob.st !== 'die') {
+        const bw = Math.min(130, mw * 0.8), bx = mob.x - bw / 2, byy = ground - (S.mob.h - S.mob.pad * 2) - 12;
         ctx.fillStyle = 'rgba(20,5,12,.85)'; ctx.fillRect(bx - 1, byy - 1, bw + 2, 7);
         ctx.fillStyle = '#fff'; ctx.fillRect(bx, byy, bw * mob.chip / mob.max, 5);
         ctx.fillStyle = '#ff4d6d'; ctx.fillRect(bx, byy, bw * mob.hp / mob.max, 5);
@@ -512,7 +585,7 @@ export function createArena(canvas, opts) {
         ctx.strokeStyle = L ? s.col : '#ffffff';
         ctx.globalAlpha = (1 - k) * (L ? 0.5 : 0.95);
         ctx.lineWidth = (s.big ? 10 : 6) - L * 2;
-        ctx.lineCap = 'round'; ctx.shadowColor = s.col; ctx.shadowBlur = 16;
+        ctx.lineCap = 'round'; ctx.shadowColor = s.col; ctx.shadowBlur = L === 1 ? 16 : 0;
         ctx.stroke();
       }
       ctx.restore();
@@ -524,8 +597,10 @@ export function createArena(canvas, opts) {
       ctx.beginPath(); ctx.arc(r.x, r.y, r.r * easeOut(k), 0, TAU); ctx.stroke();
     }
     // частицы
+    let mode = '';
     for (const p of parts) {
-      ctx.globalCompositeOperation = p.add ? 'lighter' : 'source-over';
+      const m = p.add ? 'lighter' : 'source-over';
+      if (m !== mode) { ctx.globalCompositeOperation = m; mode = m; }
       ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
       ctx.fillStyle = p.c;
       if (p.coin) { ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, TAU); ctx.fill(); }
@@ -544,8 +619,10 @@ export function createArena(canvas, opts) {
       const col = o.kind === 'crit' ? '#ffd76a' : o.kind === 'skill' ? '#e6c8ff' : o.kind === 'kill' ? '#ffcc4d' : o.kind === 'info' ? '#ead6ff' : '#ffffff';
       const y = o.y - easeOut(Math.min(1, k)) * 40;
       const half = ctx.measureText(o.s).width / 2 + 6, x = clamp(o.x, half, W - half);
-      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(o.s, x, y);
-      ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.fillText(o.s, x, y); ctx.shadowBlur = 0;
+      const a = ctx.globalAlpha;
+      ctx.lineJoin = 'round'; ctx.globalAlpha = a * 0.3; ctx.lineWidth = 9; ctx.strokeStyle = col; ctx.strokeText(o.s, x, y);
+      ctx.globalAlpha = a; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(o.s, x, y);
+      ctx.fillStyle = col; ctx.fillText(o.s, x, y);
     }
     ctx.globalAlpha = 1;
 
@@ -554,6 +631,21 @@ export function createArena(canvas, opts) {
     // интерфейс арены
     ctx.font = '12px "Russo One", sans-serif';
     ctx.textAlign = 'left'; ctx.fillStyle = '#a596c4'; ctx.fillText('УБИТО: ' + kills, 10, 18);
+    if (combo >= 2) {
+      const pop = 1 + Math.max(0, comboT - 1.45) * 3;
+      ctx.font = `${Math.round(16 * pop)}px "Russo One", sans-serif`;
+      ctx.globalAlpha = clamp(comboT * 2, 0, 1);
+      glowText('КОМБО ×' + combo, 10, 40, '#e6c8ff', '#e05cff'); ctx.globalAlpha = 1;
+    }
+    if (banner) {
+      const k = banner.t, a = k < 0.15 ? k / 0.15 : clamp((1.1 - k) / 0.4, 0, 1), sc = k < 0.15 ? 1.4 - k / 0.15 * 0.4 : 1;
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, 74); ctx.scale(sc, sc);
+      ctx.fillStyle = 'rgba(12,5,24,.7)'; ctx.fillRect(-W / 2, -15, W, 26);
+      ctx.font = '18px "Russo One", sans-serif'; ctx.textAlign = 'center';
+      glowText(banner.s, 0, 5, '#ffcc4d', '#ffcc4d');
+      ctx.restore();
+    }
+    ctx.font = '12px "Russo One", sans-serif';
     ctx.textAlign = 'right'; ctx.fillStyle = color; ctx.fillText(opts.name || '', W - 10, 18);
     // кнопка навыка
     const cx = W - 32, cy = H - 32, k = 1 - skillCd / 4;

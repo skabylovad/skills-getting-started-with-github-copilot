@@ -173,7 +173,7 @@ input,select,textarea{font-size:16px;background:#0e0520;border:1px solid var(--l
 .ico::before{content:"";position:absolute;inset:6px;transform:rotate(45deg);border:1px solid rgba(216,187,255,.4);background:radial-gradient(circle,rgba(155,92,255,.3),transparent 70%)}
 .ico img,.ico svg{position:relative;width:50px;height:50px;object-fit:contain}
 .ico svg{width:30px;height:30px}
-.skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font-size:12px}
+.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:12px}
 .skins div{position:relative;padding:6px 2px;box-shadow:inset 0 0 0 1px rgba(216,187,255,.2);background:rgba(18,7,34,.6)}
 .skins div.cur{box-shadow:inset 0 0 0 1px var(--mag),inset 0 0 16px rgba(224,92,255,.3)}
 .skins img{display:block;width:100%;height:120px;object-fit:contain}
@@ -473,8 +473,10 @@ function emblem(rank, size = 54) {
 }
 const SKINS = [
   { id: 'e', ranks: ['E'], name: 'Новичок', need: 'E' },
-  { id: 'dc', ranks: ['D', 'C'], name: 'Тактик', need: 'D · ур. 10' },
-  { id: 'ba', ranks: ['B', 'A'], name: 'Тёмный рыцарь', need: 'B · ур. 35' },
+  { id: 'dc', ranks: ['D'], name: 'Тактик', need: 'D · ур. 10' },
+  { id: 'c', ranks: ['C'], name: 'Клинок разлома', need: 'C · ур. 20' },
+  { id: 'ba', ranks: ['B'], name: 'Тёмный рыцарь', need: 'B · ур. 35' },
+  { id: 'a', ranks: ['A'], name: 'Генерал теней', need: 'A · ур. 55' },
   { id: 's', ranks: ['S'], name: 'Монарх', need: 'S · ур. 80' },
 ];
 const POSED = ['e']; // облики, для которых нарисованы позы удара
