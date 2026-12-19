@@ -79,3 +79,12 @@ test('art path helpers', () => {
   assert.equal(shadowArt(2), 'img/shadow-2.webp');
   assert.equal(gearArt('armor'), 'img/gear-armor.webp');
 });
+
+test('waitingTiles: empty loot says it is still accumulating', () => {
+  const now = new Date(2026, 11, 16, 12);
+  const s = L.newState(now);
+  s.lastCollect = now.getTime();
+  const t = waitingTiles(s, now, '2026-12-16')[1];
+  assert.equal(t.ready, false);
+  assert.equal(t.sub, 'копится во Вратах');
+});

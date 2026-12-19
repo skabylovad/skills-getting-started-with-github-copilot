@@ -41,7 +41,7 @@ export function waitingTiles(state, now, key) {
   return [
     c ? { kind: 'chest', title: 'Сундук', sub: `${L.RARITY_NAMES[c.rarity]} · открыть`, art: chestArt(c.rarity), ready: true }
       : { kind: 'chest', title: 'Сундук', sub: 'за весь день', art: chestArt('common'), ready: false },
-    { kind: 'loot', title: 'Добыча', sub: `накопилась за ${hrs}`, gold: Math.floor(loot.gold), ready: loot.gold >= 1 },
+    { kind: 'loot', title: 'Добыча', sub: loot.gold >= 1 ? `накопилась за ${hrs}` : 'копится во Вратах', gold: Math.floor(loot.gold), ready: loot.gold >= 1 },
     { kind: 'boss', title: 'Босс', sub: boss.defeated ? 'повержен' : `${Math.max(0, Math.round(boss.hp / Math.max(1, boss.maxHp) * 100))}% здоровья`, art: bossArt(boss.name), ready: !boss.defeated },
   ];
 }

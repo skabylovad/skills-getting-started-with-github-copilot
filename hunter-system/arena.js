@@ -88,7 +88,7 @@ export function createIdleHero(canvas, opts) {
     canvas.width = W * dpr; canvas.height = H * dpr;
     if (img) {
       const h = H - 20, w = h * img.naturalWidth / img.naturalHeight;
-      spr = makeSprite(img, w, h, dpr, 'rgba(63,169,255,.6)', opts.dim ? 'brightness(.7) saturate(.55)' : '');
+      spr = makeSprite(img, w, h, dpr, 'rgba(170,92,255,.6)', opts.dim ? 'brightness(.7) saturate(.55)' : '');
     }
   }
   function frame(now) {
@@ -108,7 +108,7 @@ export function createIdleHero(canvas, opts) {
 // ---------- Бой ----------
 export function createArena(canvas, opts) {
   const ctx = canvas.getContext('2d');
-  const color = opts.color || '#3fa9ff';
+  const color = opts.color || '#9b5cff';
   let alive = true, raf = 0, W = 0, H = 0, dpr = 1, ground = 0;
   let heroImg = null, mobImg = null;
   const poseImg = {}; // windup / strike / hurt: отдельные кадры героя, если есть
@@ -134,17 +134,17 @@ export function createArena(canvas, opts) {
     if (heroImg) {
       const ar = heroImg.naturalWidth / heroImg.naturalHeight;
       const h = Math.min(H * 0.7, W * 0.34 / ar), w = h * ar;
-      S.hero = makeSprite(heroImg, w, h, dpr, 'rgba(63,169,255,.65)');
+      S.hero = makeSprite(heroImg, w, h, dpr, 'rgba(170,92,255,.65)');
       S.heroW = tinted(S.hero, '#ffffff');
-      S.heroG = tinted(S.hero, '#5fc8ff');
+      S.heroG = tinted(S.hero, '#c08bff');
       // Позы нарисованы в одном масштабе: замах (самый высокий) ≈ 97% роста героя.
       const ref = poseImg.windup ? poseImg.windup.naturalHeight : 0;
       S.pose = {};
       for (const [k, im] of Object.entries(poseImg)) {
         if (!im || !ref) continue;
         const ph = h * 0.97 * im.naturalHeight / ref, pw = ph * im.naturalWidth / im.naturalHeight;
-        const sp = makeSprite(im, pw, ph, dpr, 'rgba(63,169,255,.65)');
-        sp.g = tinted(sp, '#5fc8ff');
+        const sp = makeSprite(im, pw, ph, dpr, 'rgba(170,92,255,.65)');
+        sp.g = tinted(sp, '#c08bff');
         S.pose[k] = sp;
       }
     }
@@ -182,7 +182,7 @@ export function createArena(canvas, opts) {
     const x = c.getContext('2d');
     x.scale(dpr, dpr);
     let g = x.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#030712'); g.addColorStop(0.7, '#0a1530'); g.addColorStop(1, '#02040a');
+    g.addColorStop(0, '#07030f'); g.addColorStop(0.7, '#1a0b30'); g.addColorStop(1, '#050210');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     g = x.createRadialGradient(W * 0.72, H * 0.55, 10, W * 0.72, H * 0.55, W * 0.6);
     g.addColorStop(0, color + '55'); g.addColorStop(1, 'transparent');
@@ -190,7 +190,7 @@ export function createArena(canvas, opts) {
     // далёкие руины
     const r = seeded(opts.seed || 7);
     for (let layer = 0; layer < 2; layer++) {
-      x.fillStyle = layer ? 'rgba(10,20,44,.95)' : 'rgba(18,32,64,.7)';
+      x.fillStyle = layer ? 'rgba(24,10,44,.95)' : 'rgba(40,18,64,.7)';
       x.beginPath(); x.moveTo(0, ground);
       let px = 0;
       while (px < W) {
@@ -203,7 +203,7 @@ export function createArena(canvas, opts) {
     }
     // пол с перспективной сеткой
     g = x.createLinearGradient(0, ground, 0, H);
-    g.addColorStop(0, '#0b1838'); g.addColorStop(1, '#02040a');
+    g.addColorStop(0, '#1e0d3a'); g.addColorStop(1, '#050210');
     x.fillStyle = g; x.fillRect(0, ground, W, H - ground);
     x.strokeStyle = color + '33'; x.lineWidth = 1;
     for (let i = -12; i <= 12; i++) { x.beginPath(); x.moveTo(W / 2 + i * 18, ground); x.lineTo(W / 2 + i * 70, H); x.stroke(); }
@@ -230,8 +230,8 @@ export function createArena(canvas, opts) {
     hitstop = crit || mult > 1 ? 0.11 : 0.06;
     shake = crit || mult > 1 ? 9 : 4;
     const hy = ground - (S.mob ? (S.mob.h - S.mob.pad * 2) * 0.55 : 60);
-    burst(mob.x - 10, hy, crit ? 26 : 16, crit ? '#ffd76a' : '#9fe6ff');
-    rings.push({ x: mob.x - 10, y: hy, t: 0, max: 0.3, r: crit ? 46 : 30, c: crit ? '#ffd76a' : '#bff0ff' });
+    burst(mob.x - 10, hy, crit ? 26 : 16, crit ? '#ffd76a' : '#e0c4ff');
+    rings.push({ x: mob.x - 10, y: hy, t: 0, max: 0.3, r: crit ? 46 : 30, c: crit ? '#ffd76a' : '#efe0ff' });
     text(mob.x + (Math.random() * 30 - 15), hy - 30, (label ? label + ' ' : crit ? 'КРИТ ' : '') + dmg, label ? 'skill' : crit ? 'crit' : '');
     opts.sound?.(crit || label ? 'crit' : 'hit');
     if (mob.hp <= 0) die();
@@ -285,11 +285,11 @@ export function createArena(canvas, opts) {
           hero.st = 'strike'; hero.tm = 0.13;
           const hy = ground - (S.mob ? (S.mob.h - S.mob.pad * 2) * 0.55 : 60);
           if (hero.special) {
-            slash(mob.x - 6, hy, 1, true, '#bfe9ff');
-            rings.push({ x: mob.x, y: ground, t: 0, max: 0.45, r: 90, c: '#5fc8ff', flat: true });
+            slash(mob.x - 6, hy, 1, true, '#ead6ff');
+            rings.push({ x: mob.x, y: ground, t: 0, max: 0.45, r: 90, c: '#c08bff', flat: true });
             flashScr = 0.5; hitMob(3, 'НАВЫК');
           } else {
-            slash(mob.x - 6, hy, hero.combo % 2 ? -1 : 1, false, '#bff0ff');
+            slash(mob.x - 6, hy, hero.combo % 2 ? -1 : 1, false, '#efe0ff');
             hitMob(1);
           }
         }
@@ -362,8 +362,8 @@ export function createArena(canvas, opts) {
             text(hero.x, hy - 40, 'УКЛОН', 'info');
           } else {
             hero.block = 1;
-            rings.push({ x: hero.x + 20, y: hy, t: 0, max: 0.35, r: 40, c: '#5fc8ff' });
-            burst(hero.x + 24, hy, 12, '#5fc8ff', 180, 0.35);
+            rings.push({ x: hero.x + 20, y: hy, t: 0, max: 0.35, r: 40, c: '#c08bff' });
+            burst(hero.x + 24, hy, 12, '#c08bff', 180, 0.35);
             text(hero.x, hy - 40, 'БЛОК', 'info');
             shake = 5; hitstop = 0.05;
           }
@@ -436,7 +436,7 @@ export function createArena(canvas, opts) {
     for (let i = 0; i < 3; i++) {
       const fx = ((T * (8 + i * 5) + i * 140) % (W + 300)) - 150, fy = ground - 20 - i * 18;
       const g = ctx.createRadialGradient(fx, fy, 4, fx, fy, 120);
-      g.addColorStop(0, 'rgba(120,170,255,.08)'); g.addColorStop(1, 'rgba(120,170,255,0)');
+      g.addColorStop(0, 'rgba(190,130,255,.08)'); g.addColorStop(1, 'rgba(190,130,255,0)');
       ctx.fillStyle = g; ctx.fillRect(fx - 120, fy - 120, 240, 240);
     }
     // искры в воздухе
@@ -541,7 +541,7 @@ export function createArena(canvas, opts) {
       const size = o.kind === 'skill' ? 26 : o.kind === 'crit' ? 24 : o.kind === 'kill' ? 18 : o.kind === 'info' ? 13 : 19;
       ctx.font = `${Math.round(size * pop)}px "Russo One", sans-serif`;
       ctx.globalAlpha = clamp(1.4 - k * 1.4, 0, 1);
-      const col = o.kind === 'crit' ? '#ffd76a' : o.kind === 'skill' ? '#8fe3ff' : o.kind === 'kill' ? '#ffcc4d' : o.kind === 'info' ? '#bfe9ff' : '#ffffff';
+      const col = o.kind === 'crit' ? '#ffd76a' : o.kind === 'skill' ? '#e6c8ff' : o.kind === 'kill' ? '#ffcc4d' : o.kind === 'info' ? '#ead6ff' : '#ffffff';
       const y = o.y - easeOut(Math.min(1, k)) * 40;
       const half = ctx.measureText(o.s).width / 2 + 6, x = clamp(o.x, half, W - half);
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(o.s, x, y);
@@ -550,18 +550,18 @@ export function createArena(canvas, opts) {
     ctx.globalAlpha = 1;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (flashScr > 0) { ctx.fillStyle = `rgba(200,235,255,${flashScr * 0.5})`; ctx.fillRect(0, 0, W, H); }
+    if (flashScr > 0) { ctx.fillStyle = `rgba(235,215,255,${flashScr * 0.5})`; ctx.fillRect(0, 0, W, H); }
     // интерфейс арены
     ctx.font = '12px "Russo One", sans-serif';
-    ctx.textAlign = 'left'; ctx.fillStyle = '#8aa0c8'; ctx.fillText('УБИТО: ' + kills, 10, 18);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#a596c4'; ctx.fillText('УБИТО: ' + kills, 10, 18);
     ctx.textAlign = 'right'; ctx.fillStyle = color; ctx.fillText(opts.name || '', W - 10, 18);
     // кнопка навыка
     const cx = W - 32, cy = H - 32, k = 1 - skillCd / 4;
-    ctx.beginPath(); ctx.arc(cx, cy, 23, 0, TAU); ctx.fillStyle = 'rgba(5,12,26,.8)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(63,169,255,.3)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 23, 0, TAU); ctx.fillStyle = 'rgba(12,5,24,.8)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(170,92,255,.3)'; ctx.lineWidth = 3; ctx.stroke();
     ctx.beginPath(); ctx.arc(cx, cy, 23, -Math.PI / 2, -Math.PI / 2 + TAU * k);
-    ctx.strokeStyle = k >= 1 ? '#8fe3ff' : '#3fa9ff'; ctx.shadowColor = '#3fa9ff'; ctx.shadowBlur = k >= 1 ? 10 + 6 * Math.sin(T * 5) : 0; ctx.stroke(); ctx.shadowBlur = 0;
-    ctx.textAlign = 'center'; ctx.font = '9px "Russo One", sans-serif'; ctx.fillStyle = k >= 1 ? '#e6f6ff' : '#6f84a8';
+    ctx.strokeStyle = k >= 1 ? '#e6c8ff' : '#9b5cff'; ctx.shadowColor = '#9b5cff'; ctx.shadowBlur = k >= 1 ? 10 + 6 * Math.sin(T * 5) : 0; ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.textAlign = 'center'; ctx.font = '9px "Russo One", sans-serif'; ctx.fillStyle = k >= 1 ? '#f6eeff' : '#8a78a8';
     ctx.fillText('НАВЫК', cx, cy + 4);
   }
 
