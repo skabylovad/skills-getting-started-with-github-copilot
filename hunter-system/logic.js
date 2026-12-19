@@ -1,4 +1,5 @@
 // «Система» — чистая игровая логика. Без DOM; время всегда передаётся параметром.
+import * as TR from './train.js';
 
 export const STATS = ['str', 'end', 'bjj', 'int', 'eng'];
 export const STAT_NAMES = { str: 'Сила', end: 'Выносливость', bjj: 'Бой (БЖЖ)', int: 'Интеллект', eng: 'Язык' };
@@ -37,22 +38,41 @@ export function rankFor(level) {
   return 'E';
 }
 
+// Пищевые привычки: не обязательны для закрытия дня, у каждой своя серия.
+export const HABITS = [
+  { id: 'h-late', title: 'Не ем после 20:00', stat: 'end', xp: 20, habit: true, optional: true },
+  { id: 'h-sweet', title: 'Без сладкого', stat: 'end', xp: 20, habit: true, optional: true },
+  { id: 'h-protein', title: 'Белок в каждом приёме', stat: 'end', xp: 20, habit: true, optional: true },
+];
+
 export const DEFAULT_TEMPLATES = [
-  { id: 'dumbbell', title: 'Гантели 10 мин', stat: 'str', xp: 30 },
   { id: 'steps', title: 'Шаги', stat: 'end', xp: 30, target: 5000, unit: 'шагов' },
   { id: 'bjj', title: 'Рейд: тренировка БЖЖ', stat: 'bjj', xp: 90, raid: true },
   { id: 'fin', title: 'Фин. анализ 15 мин', stat: 'int', xp: 30 },
   { id: 'eng', title: 'English 15 мин / 10 слов', stat: 'eng', xp: 30 },
+  ...HABITS,
 ];
 
 const PENALTY = { id: 'penalty', title: 'Штраф: 30 приседаний', stat: 'str', xp: 10 };
 const WEIGH = { id: 'weigh', title: 'Взвешивание', stat: 'end', xp: 20, unit: 'кг', weigh: true };
+const WAIST = { id: 'waist', title: 'Замер талии', stat: 'end', xp: 20, unit: 'см', waist: true };
+const MINIMUM = { id: 'minimum', title: 'Минимум: 20 приседаний + 20 отжиманий', stat: 'str', xp: 15 };
+const WORKOUT_XP = 60, PR_XP = 25, PR_MAX = 3, MINIMAL_PER_WEEK = 2;
+const PROGRAM_NAMES = { A: 'А', B: 'Б' };
+
+// ISO-номер недели: талию меряем в понедельник каждой чётной недели.
+export function isoWeek(key) {
+  const d = keyToDate(key);
+  d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  const y = new Date(d.getFullYear(), 0, 4, 12);
+  return 1 + Math.round(((d - y) / 864e5 - 3 + ((y.getDay() + 6) % 7)) / 7);
+}
 
 export function newState(now) {
   const key = dayKey(now);
   const each = v => Object.fromEntries(STATS.map(k => [k, v]));
   return {
-    v: 1, rev: 0, level: 1, xp: 0, totalXp: 0, gold: 0, mana: 0, points: 0,
+    v: 2, rev: 0, level: 1, xp: 0, totalXp: 0, gold: 0, mana: 0, points: 0,
     stats: each(1), alloc: each(0), lastTrained: each(key),
     streak: 0, best: 0,
     templates: DEFAULT_TEMPLATES.map(t => ({ ...t })),
@@ -62,13 +82,30 @@ export function newState(now) {
     gate: 'E', lastCollect: now.getTime(),
     weights: [], startedAt: key,
     chests: [], boss: null, counts: { raids: 0, bosses: 0, clears: 0 }, shop: { ps5: 0 },
+    trainDays: [2, 4, 6], workouts: {}, goalKg: null, waist: [], stepsCheck: key,
+    rewards: [{ title: 'Скамья', kg: 5, open: false, got: false }],
   };
 }
 
 export function questsForDay(state, key) {
   const wd = keyToDate(key).getDay();
+  const day = state.days?.[key];
+  if (day?.minimal) {
+    // Тяжёлый день: обязателен только минимум; привычки и замеры — по желанию.
+    const qs = [{ ...MINIMUM }, ...state.templates.filter(t => t.habit).map(t => ({ ...t }))];
+    if (wd === 1) qs.push({ ...WEIGH, optional: true });
+    if (wd === 1 && isoWeek(key) % 2 === 0) qs.push({ ...WAIST, optional: true });
+    return qs;
+  }
   const qs = state.templates.filter(t => !t.raid || state.bjjDays.includes(wd)).map(t => ({ ...t }));
+  if ((state.trainDays || []).includes(wd)) {
+    const program = state.workouts?.[key]?.program || TR.nextProgram(state.workouts);
+    const firstHabit = qs.findIndex(q => q.habit);
+    const wq = { id: 'workout', title: 'Тренировка ' + PROGRAM_NAMES[program], stat: 'str', xp: WORKOUT_XP, workout: true, program };
+    qs.splice(firstHabit < 0 ? qs.length : firstHabit, 0, wq);
+  }
   if (wd === 1) qs.push({ ...WEIGH });
+  if (wd === 1 && isoWeek(key) % 2 === 0) qs.push({ ...WAIST });
   if (state.penalty || state.days[key]?.done?.penalty) qs.push({ ...PENALTY });
   return qs;
 }
@@ -109,6 +146,9 @@ export function toggleQuest(state, key, questId, now, value) {
     addXp(s, -prev.xp, []);
     if (prev.record) { addXp(s, -prev.record.xp, []); s.stats.end = Math.max(1, s.stats.end - 1); }
     if (prev.prevWeights) s.weights = prev.prevWeights;
+    if (prev.prevRewards) s.rewards = prev.prevRewards;
+    if (prev.prevWaist) s.waist = prev.prevWaist;
+    if (prev.workout && s.workouts?.[key]) s.workouts[key].done = false;
     s.gold = Math.max(0, s.gold - prev.gold);
     s.mana = Math.max(0, s.mana - prev.mana);
     s.stats[prev.stat] = Math.max(1, s.stats[prev.stat] - prev.gain);
@@ -138,11 +178,24 @@ export function toggleQuest(state, key, questId, now, value) {
   if (quest.weigh && !(Number(value) >= 30 && Number(value) <= 300)) {
     return { state, events: [{ type: 'short', questId }] };
   }
+  if (quest.waist && !(Number(value) >= 50 && Number(value) <= 200)) {
+    return { state, events: [{ type: 'short', questId }] };
+  }
+  if (quest.workout && !TR.isComplete(s.workouts?.[key])) {
+    return { state, events: [{ type: 'short', questId }] };
+  }
   if (quest.target && !(Number(value) >= quest.target)) {
     return { state, events: [{ type: 'short', questId, need: quest.target }] };
   }
-  const gain = quest.raid ? 3 : 1;
-  const grant = { xp: quest.xp, gold: Math.round(quest.xp / 2), mana: quest.raid ? 2 : 0, stat: quest.stat, gain };
+  let gain = quest.raid ? 3 : 1, xp = quest.xp;
+  let prs = [];
+  if (quest.workout) {
+    prs = TR.newRecords(s.workouts, key).slice(0, PR_MAX);
+    xp += PR_XP * prs.length; gain += prs.length;
+    s.workouts[key].done = true;
+  }
+  const grant = { xp, gold: Math.round(quest.xp / 2), mana: quest.raid ? 2 : 0, stat: quest.stat, gain };
+  if (quest.workout) grant.workout = true;
   if (questId === 'penalty') { grant.penalty = true; s.penalty = false; }
   if (quest.raid) { grant.raid = true; s.counts.raids += 1; }
   if (value !== undefined) grant.value = Number(value);
@@ -151,9 +204,15 @@ export function toggleQuest(state, key, questId, now, value) {
   s.stats[quest.stat] += gain;
   s.lastTrained[quest.stat] = key;
   events.push({ type: 'xp', questId, xp: grant.xp, stat: quest.stat });
+  if (prs.length) events.push({ type: 'pr', ex: prs.map(id => TR.EXERCISES[id].name) });
   addXp(s, grant.xp, events);
+  if (quest.waist) {
+    grant.prevWaist = structuredClone(s.waist || []);
+    s.waist = [...(s.waist || []).filter(w => w.key !== key), { key, cm: Number(value) }].sort((a, b) => (a.key < b.key ? -1 : 1));
+  }
   if (quest.weigh) {
     grant.prevWeights = structuredClone(s.weights);
+    grant.prevRewards = structuredClone(s.rewards || []);
     const rec = applyWeight(s, key, Number(value), events);
     if (rec) grant.record = rec;
   }
@@ -176,12 +235,12 @@ export function toggleQuest(state, key, questId, now, value) {
   const required = questsForDay(s, key).filter(q => !q.optional);
   if (!day.cleared && required.every(q => day.done[q.id])) {
     const dayXp = Object.values(day.done).reduce((a, g) => a + g.xp, 0);
-    const bonus = Math.round(dayXp / 2);
+    const bonus = Math.round(dayXp / (day.minimal ? 4 : 2));
     day.cleared = true;
     day.clearGrant = { xp: bonus, streakBefore: s.streak, bestBefore: s.best };
     s.streak += 1; s.best = Math.max(s.best, s.streak);
     s.counts.clears += 1;
-    const chest = { id: 'day-' + key, rarity: chestRarity(key, s.streak - 1), day: key };
+    const chest = { id: 'day-' + key, rarity: day.minimal ? 'common' : chestRarity(key, s.streak - 1), day: key };
     s.chests.push(chest);
     day.clearGrant.chest = chest.id;
     events.push({ type: 'clear', bonus, streak: s.streak, chest: chest.rarity });
@@ -206,10 +265,85 @@ export function rollover(state, now) {
     events.push({ type: 'missed', count: missed });
   }
   s.lastDay = today;
+  adaptSteps(s, today, events);
   const old = s.boss;
   if (old && old.week !== weekKey(today) && !old.defeated) events.push({ type: 'bossEscaped', name: old.name });
   currentBoss(s, today);
   return { state: s, events };
+}
+
+// Шаги растут сами: окно 14 дней; ≥11 выполнено → +10%, ≤6 → −10% (шаг 500, 3000–15000).
+function adaptSteps(s, today, events) {
+  s.stepsCheck ||= s.startedAt || today;
+  if (daysBetween(s.stepsCheck, today) < 14) return;
+  const t = s.templates.find(x => x.id === 'steps' && x.target);
+  s.stepsCheck = today;
+  if (!t) return;
+  let ok = 0;
+  for (let i = 1, k = today; i <= 14; i++) {
+    const d = keyToDate(k); d.setDate(d.getDate() - 1);
+    k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    if (s.days[k]?.done?.steps) ok += 1;
+  }
+  const round = v => Math.min(15000, Math.max(3000, Math.round(v / 500) * 500));
+  const to = ok >= 11 ? round(t.target * 1.1) : ok <= 6 ? round(t.target * 0.9) : t.target;
+  if (to !== t.target) { events.push({ type: 'steps', from: t.target, to, ok }); t.target = to; }
+}
+
+// ---- Привычки и тяжёлый день ----
+
+export function habitStreak(state, id, key) {
+  let k = key, n = 0;
+  const prevKey = k => { const d = keyToDate(k); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  if (!state.days[k]?.done?.[id]) k = prevKey(k);
+  while (state.days[k]?.done?.[id]) { n += 1; k = prevKey(k); }
+  return n;
+}
+
+export function minimalLeft(state, key) {
+  const wk = weekKey(key);
+  const used = Object.keys(state.days).filter(k => k !== key && weekKey(k) === wk && state.days[k].minimal).length;
+  return Math.max(0, MINIMAL_PER_WEEK - used - (state.days[key]?.minimal ? 1 : 0));
+}
+
+export function setMinimal(state, key, on) {
+  const day = state.days[key];
+  if (on) {
+    if (day?.minimal || day?.cleared || minimalLeft(state, key) < 1) return { state, ok: false, events: [] };
+  } else if (!day?.minimal || day.done?.minimum) return { state, ok: false, events: [] };
+  const s = clone(state);
+  const d = s.days[key] ||= { done: {}, cleared: false };
+  if (on) d.minimal = true; else delete d.minimal;
+  return { state: s, ok: true, events: [] };
+}
+
+// ---- Цель веса и награды ----
+
+export function goalProgress(state) {
+  const w = state.weights;
+  if (!w.length) return null;
+  const start = Math.max(...w.map(x => x.kg)), now = w[w.length - 1].kg;
+  const goal = isNum(state.goalKg) ? state.goalKg : Math.round(w[0].kg - 10);
+  const need = Math.max(0.1, Math.round((start - goal) * 10) / 10);
+  const lost = Math.max(0, Math.round((start - now) * 10) / 10);
+  return { start, now, goal, need, lost, pct: Math.min(1, lost / need) };
+}
+
+function openRewards(s, events) {
+  const kg = s.weights.map(w => w.kg);
+  if (!kg.length) return;
+  const lost = Math.max(...kg) - kg[kg.length - 1];
+  for (const r of s.rewards || []) {
+    if (!r.open && lost >= r.kg) { r.open = true; events.push({ type: 'reward', title: r.title, kg: r.kg }); }
+  }
+}
+
+export function claimReward(state, i) {
+  const r = state.rewards?.[i];
+  if (!r?.open) return state;
+  const s = clone(state);
+  s.rewards[i].got = !r.got;
+  return s;
 }
 
 // ---- Idle-фарм, сила, снаряжение ----
@@ -296,6 +430,7 @@ function applyWeight(s, key, kg, events) {
   const others = s.weights.filter(w => w.key !== key);
   const min = others.length ? Math.min(...others.map(w => w.kg)) : null;
   s.weights = [...others, { key, kg }].sort((a, b) => (a.key < b.key ? -1 : 1));
+  openRewards(s, events);
   if (min !== null && kg < min) {
     s.stats.end += 1;
     events.push({ type: 'record', kg, drop: Math.round((min - kg) * 10) / 10 });
@@ -326,7 +461,11 @@ function valid(o) {
   if ('days' in o && (!isObj(o.days) || !Object.values(o.days).every(d => isObj(d) && isObj(d.done)))) return false;
   if ('weights' in o && (!Array.isArray(o.weights) || !o.weights.every(w => isObj(w) && typeof w.key === 'string' && isNum(w.kg)))) return false;
   if ('templates' in o && (!Array.isArray(o.templates) || !o.templates.every(t => isObj(t) && typeof t.title === 'string' && typeof t.id === 'string' && STATS.includes(t.stat) && isNum(t.xp)))) return false;
-  if ('bjjDays' in o && (!Array.isArray(o.bjjDays) || !o.bjjDays.every(isNum))) return false;
+  for (const k of ['bjjDays', 'trainDays']) if (k in o && (!Array.isArray(o[k]) || !o[k].every(isNum))) return false;
+  if ('workouts' in o && (!isObj(o.workouts) || !Object.values(o.workouts).every(w => isObj(w) && isObj(w.sets) && w.program in TR.PROGRAMS))) return false;
+  if ('rewards' in o && (!Array.isArray(o.rewards) || !o.rewards.every(r => isObj(r) && typeof r.title === 'string' && isNum(r.kg)))) return false;
+  if ('waist' in o && (!Array.isArray(o.waist) || !o.waist.every(w => isObj(w) && typeof w.key === 'string' && isNum(w.cm)))) return false;
+  if ('goalKg' in o && o.goalKg !== null && !isNum(o.goalKg)) return false;
   for (const k of ['counts', 'shop']) if (k in o && (!isObj(o[k]) || !Object.values(o[k]).every(isNum))) return false;
   if ('chests' in o && (!Array.isArray(o.chests) || !o.chests.every(c => isObj(c) && typeof c.id === 'string' && ['common', 'rare', 'epic', 'legendary'].includes(c.rarity)))) return false;
   if (o.boss != null && (!isObj(o.boss) || !isNum(o.boss.hp) || !isNum(o.boss.maxHp) || typeof o.boss.name !== 'string' || typeof o.boss.week !== 'string')) return false;
@@ -349,7 +488,16 @@ export function importState(json) {
   }
   Object.assign(out, levelFromTotal(out.totalXp));
   out.points = 3 * (out.level - 1) - spentPoints(out);
-  return out;
+  return migrate(out);
+}
+
+// v1 → v2: «Гантели 10 мин» заменены журналом тренировок; добавлены пищевые привычки.
+export function migrate(s) {
+  if ((s.v || 1) >= 2) return s;
+  s.templates = s.templates.filter(t => t.id !== 'dumbbell');
+  for (const h of HABITS) if (!s.templates.some(t => t.id === h.id)) s.templates.push({ ...h });
+  s.v = 2;
+  return s;
 }
 
 // Какая копия свежее: облачная побеждает, если локальная не менялась после неё.

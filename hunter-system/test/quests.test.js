@@ -32,7 +32,7 @@ test('completing all quests clears the day once', () => {
   let s = L.newState(MON);
   const evs = [];
   for (const q of L.questsForDay(s, KEY)) {
-    const r = L.toggleQuest(s, KEY, q.id, MON, q.target || (q.weigh ? 120 : undefined));
+    const r = L.toggleQuest(s, KEY, q.id, MON, q.target || (q.weigh ? 120 : q.waist ? 110 : undefined));
     s = r.state; evs.push(...r.events);
   }
   assert.ok(s.days[KEY].cleared);

@@ -21,7 +21,7 @@ test('weigh toggle cannot farm record rewards', () => {
 test('undo across level boundary reverts level and points', () => {
   let s = L.newState(MON); s = L.toggleQuest(s, KEY, 'fin', MON).state; // 30
   s = L.toggleQuest(s, KEY, 'eng', MON).state; // 60
-  s = L.toggleQuest(s, KEY, 'dumbbell', MON).state; // 90
+  s = L.toggleQuest(s, KEY, 'steps', MON, 6000).state; // 90
   const before = { level: s.level, xp: s.xp, points: s.points };
   s = L.toggleQuest(s, KEY, 'bjj', MON).state; // +90 → level 2
   assert.equal(s.level, 2); assert.equal(s.points, 3);

@@ -88,3 +88,17 @@ test('waitingTiles: empty loot says it is still accumulating', () => {
   assert.equal(t.ready, false);
   assert.equal(t.sub, 'копится во Вратах');
 });
+
+test('questArt: workout and minimum use strength, waist uses scales, habits use food', async () => {
+  assert.equal(questArt({ id: 'workout', stat: 'str' }), 'img/q-str.webp');
+  assert.equal(questArt({ id: 'minimum', stat: 'str' }), 'img/q-str.webp');
+  assert.equal(questArt({ id: 'waist', stat: 'end' }), 'img/q-weigh.webp');
+  assert.equal(questArt({ id: 'h-sweet', stat: 'end', habit: true }), 'img/q-food.webp');
+});
+
+test('weightTrend: moving average over the last 4 weigh-ins', async () => {
+  const { weightTrend } = await import('../ui-model.js');
+  const t = weightTrend([{ key: 'a', kg: 120 }, { key: 'b', kg: 118 }, { key: 'c', kg: 119 }, { key: 'd', kg: 117 }, { key: 'e', kg: 116 }]);
+  assert.deepEqual(t.map(x => x.avg), [120, 119, 119, 118.5, 117.5]);
+  assert.deepEqual(weightTrend([]), []);
+});

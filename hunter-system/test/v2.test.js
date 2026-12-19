@@ -50,7 +50,7 @@ test('new week brings new boss, escaped event if alive', () => {
 
 test('daily clear gives one chest; undo removes it; rarity deterministic', () => {
   let s = L.newState(MON);
-  for (const q of L.questsForDay(s, KEY)) s = L.toggleQuest(s, KEY, q.id, MON, q.target || (q.weigh ? 120 : undefined)).state;
+  for (const q of L.questsForDay(s, KEY)) s = L.toggleQuest(s, KEY, q.id, MON, q.target || (q.weigh ? 120 : q.waist ? 110 : undefined)).state;
   assert.equal(s.chests.length, 1);
   assert.equal(s.chests[0].rarity, L.chestRarity(KEY, 0));
   assert.equal(s.counts.clears, 1);

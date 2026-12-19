@@ -2,10 +2,18 @@
 // Чистые функции, без DOM — тестируются в node.
 import * as L from './logic.js';
 
-const BY_ID = { dumbbell: 'str', eng: 'eng', fin: 'fin', steps: 'steps', bjj: 'bjj', weigh: 'weigh', penalty: 'penalty' };
+const BY_ID = { dumbbell: 'str', workout: 'str', minimum: 'str', eng: 'eng', fin: 'fin', steps: 'steps', bjj: 'bjj', weigh: 'weigh', waist: 'weigh', penalty: 'penalty' };
 const BY_STAT = { str: 'str', eng: 'eng', int: 'fin', end: 'steps', bjj: 'bjj' };
 
-export const questArt = q => `img/q-${BY_ID[q.id] || BY_STAT[q.stat] || 'str'}.webp`;
+export const questArt = q => `img/q-${BY_ID[q.id] || (q.habit ? 'food' : BY_STAT[q.stat]) || 'str'}.webp`;
+
+// Вес скачет день ко дню: показываем скользящее среднее по 4 последним взвешиваниям.
+export function weightTrend(weights) {
+  return weights.map((w, i) => {
+    const win = weights.slice(Math.max(0, i - 3), i + 1);
+    return { ...w, avg: Math.round(win.reduce((a, x) => a + x.kg, 0) / win.length * 10) / 10 };
+  });
+}
 export const gateArt = id => `img/gate-${id}.webp`;
 export const chestArt = r => `img/chest-${L.RARITIES.includes(r) ? r : 'common'}.webp`;
 export const shadowArt = i => `img/shadow-${i}.webp`;
