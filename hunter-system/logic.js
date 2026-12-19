@@ -61,6 +61,7 @@ export function newState(now) {
     gear: { weapon: 0, armor: 0, acc: 0 },
     gate: 'E', lastCollect: now.getTime(),
     weights: [], startedAt: key,
+    chests: [], boss: null, counts: { raids: 0, bosses: 0, clears: 0 }, shop: { ps5: 0 },
   };
 }
 
@@ -112,11 +113,23 @@ export function toggleQuest(state, key, questId, now, value) {
     s.mana = Math.max(0, s.mana - prev.mana);
     s.stats[prev.stat] = Math.max(1, s.stats[prev.stat] - prev.gain);
     if (prev.penalty) s.penalty = true;
+    if (prev.raid) s.counts.raids = Math.max(0, s.counts.raids - 1);
+    if (prev.bossDmg && s.boss) {
+      s.boss.hp = Math.min(s.boss.maxHp, s.boss.hp + prev.bossDmg);
+      if (prev.bossKill) {
+        s.boss.defeated = false;
+        s.counts.bosses = Math.max(0, s.counts.bosses - 1);
+        s.gold = Math.max(0, s.gold - BOSS_GOLD);
+        takeBackChest(s, prev.bossKill);
+      }
+    }
     delete day.done[questId];
     if (day.cleared && day.clearGrant) {
       addXp(s, -day.clearGrant.xp, []);
       s.streak = day.clearGrant.streakBefore;
       s.best = day.clearGrant.bestBefore;
+      s.counts.clears = Math.max(0, s.counts.clears - 1);
+      if (day.clearGrant.chest) takeBackChest(s, day.clearGrant.chest);
       day.cleared = false; delete day.clearGrant;
     }
     return { state: s, events: [{ type: 'undo', questId }] };
@@ -131,6 +144,7 @@ export function toggleQuest(state, key, questId, now, value) {
   const gain = quest.raid ? 3 : 1;
   const grant = { xp: quest.xp, gold: Math.round(quest.xp / 2), mana: quest.raid ? 2 : 0, stat: quest.stat, gain };
   if (questId === 'penalty') { grant.penalty = true; s.penalty = false; }
+  if (quest.raid) { grant.raid = true; s.counts.raids += 1; }
   if (value !== undefined) grant.value = Number(value);
   day.done[questId] = grant;
   s.gold += grant.gold; s.mana += grant.mana;
@@ -143,6 +157,21 @@ export function toggleQuest(state, key, questId, now, value) {
     const rec = applyWeight(s, key, Number(value), events);
     if (rec) grant.record = rec;
   }
+  const boss = currentBoss(s, key);
+  if (!boss.defeated) {
+    const dmg = Math.min(boss.hp, grant.xp);
+    boss.hp -= dmg; grant.bossDmg = dmg;
+    events.push({ type: 'hit', dmg, hp: boss.hp, maxHp: boss.maxHp });
+    if (boss.hp <= 0) {
+      boss.defeated = true;
+      s.counts.bosses += 1;
+      s.gold += BOSS_GOLD;
+      const chest = { id: 'boss-' + boss.week, rarity: 'legendary', day: key };
+      s.chests.push(chest);
+      grant.bossKill = chest.id;
+      events.push({ type: 'bossDown', name: boss.name });
+    }
+  }
 
   const required = questsForDay(s, key).filter(q => !q.optional);
   if (!day.cleared && required.every(q => day.done[q.id])) {
@@ -151,7 +180,11 @@ export function toggleQuest(state, key, questId, now, value) {
     day.cleared = true;
     day.clearGrant = { xp: bonus, streakBefore: s.streak, bestBefore: s.best };
     s.streak += 1; s.best = Math.max(s.best, s.streak);
-    events.push({ type: 'clear', bonus, streak: s.streak });
+    s.counts.clears += 1;
+    const chest = { id: 'day-' + key, rarity: chestRarity(key, s.streak - 1), day: key };
+    s.chests.push(chest);
+    day.clearGrant.chest = chest.id;
+    events.push({ type: 'clear', bonus, streak: s.streak, chest: chest.rarity });
     addXp(s, bonus, events);
   }
   return { state: s, events };
@@ -173,6 +206,9 @@ export function rollover(state, now) {
     events.push({ type: 'missed', count: missed });
   }
   s.lastDay = today;
+  const old = s.boss;
+  if (old && old.week !== weekKey(today) && !old.defeated) events.push({ type: 'bossEscaped', name: old.name });
+  currentBoss(s, today);
   return { state: s, events };
 }
 
@@ -218,7 +254,8 @@ export function pendingLoot(state, now) {
   const gate = GATES.find(g => g.id === state.gate) || GATES[0];
   const hours = Math.min(Math.max((now.getTime() - state.lastCollect) / 3.6e6, 0), OFFLINE_CAP_H);
   const rate = gateRate(state, gate, dayKey(now));
-  return { gold: Math.floor(gate.gold * hours * rate), mana: Math.floor(gate.mana * hours * rate), hours, rate };
+  const mult = 1 + 0.1 * shadows(state).length;
+  return { gold: Math.floor(gate.gold * hours * rate * mult), mana: Math.floor(gate.mana * hours * rate * mult), hours, rate: rate * mult, kills: Math.floor(hours * rate * 8) };
 }
 
 export function collect(state, now) {
@@ -290,6 +327,9 @@ function valid(o) {
   if ('weights' in o && (!Array.isArray(o.weights) || !o.weights.every(w => isObj(w) && typeof w.key === 'string' && isNum(w.kg)))) return false;
   if ('templates' in o && (!Array.isArray(o.templates) || !o.templates.every(t => isObj(t) && typeof t.title === 'string' && typeof t.id === 'string' && STATS.includes(t.stat) && isNum(t.xp)))) return false;
   if ('bjjDays' in o && (!Array.isArray(o.bjjDays) || !o.bjjDays.every(isNum))) return false;
+  for (const k of ['counts', 'shop']) if (k in o && (!isObj(o[k]) || !Object.values(o[k]).every(isNum))) return false;
+  if ('chests' in o && (!Array.isArray(o.chests) || !o.chests.every(c => isObj(c) && typeof c.id === 'string' && ['common', 'rare', 'epic', 'legendary'].includes(c.rarity)))) return false;
+  if (o.boss != null && (!isObj(o.boss) || !isNum(o.boss.hp) || !isNum(o.boss.maxHp) || typeof o.boss.name !== 'string' || typeof o.boss.week !== 'string')) return false;
   return true;
 }
 
@@ -299,7 +339,9 @@ export function importState(json) {
   if (!isObj(obj) || !isNum(obj.v) || !valid(obj)) return null;
   const base = newState(new Date());
   const out = { ...base, ...obj };
-  for (const k of ['stats', 'alloc', 'lastTrained', 'gear']) out[k] = { ...base[k], ...(obj[k] || {}) };
+  for (const k of ['stats', 'alloc', 'lastTrained', 'gear', 'counts', 'shop']) out[k] = { ...base[k], ...(isObj(obj[k]) ? obj[k] : {}) };
+  if (!Array.isArray(out.chests)) out.chests = [];
+  if (!isObj(out.boss)) out.boss = null;
   if (!isNum(obj.totalXp)) {
     let t = out.xp;
     for (let l = 1; l < out.level; l++) t += xpToNext(l);
@@ -312,3 +354,104 @@ export function importState(json) {
 
 // Какая копия свежее: облачная побеждает, если локальная не менялась после неё.
 export const pickNewer = (local, remote) => ((remote?.rev || 0) >= (local?.rev || 0) ? 'remote' : 'local');
+
+// ---- v2: босс недели, сундуки, тени, титулы, магазин ----
+
+export function weekKey(key) {
+  const d = keyToDate(key);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export const BOSSES = [
+  { name: 'Костяной Страж', color: '#9ad1ff' },
+  { name: 'Королева Роя', color: '#5be3a6' },
+  { name: 'Железный Колосс', color: '#c9d4e6' },
+  { name: 'Ледяной Палач', color: '#7fd0ff' },
+  { name: 'Пепельный Лорд', color: '#ff9a5c' },
+  { name: 'Багровый Змей', color: '#ff5c7a' },
+];
+const BOSS_GOLD = 300;
+
+function hash(str) {
+  let h = 2166136261;
+  for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+
+export function currentBoss(s, key) {
+  const week = weekKey(key);
+  if (!s.boss || s.boss.week !== week) {
+    let total = 0;
+    for (let k = week, i = 0; i < 7; i++, k = nextKey(k)) {
+      total += questsForDay({ ...s, penalty: false, days: {} }, k).reduce((a, q) => a + q.xp, 0);
+    }
+    const maxHp = Math.round(total * 0.7);
+    const b = BOSSES[hash(week) % BOSSES.length];
+    s.boss = { week, name: b.name, color: b.color, hp: maxHp, maxHp, defeated: false };
+  }
+  return s.boss;
+}
+
+export const RARITIES = ['common', 'rare', 'epic', 'legendary'];
+export const RARITY_NAMES = { common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
+const CHEST_LOOT = { common: { gold: 40, mana: 3 }, rare: { gold: 100, mana: 8 }, epic: { gold: 250, mana: 20 }, legendary: { gold: 600, mana: 50 } };
+
+export function chestRarity(key, streak) {
+  const roll = hash('chest' + key) % 1000 / 10; // 0..99.9, не зависит от серии
+  const st = Math.min(streak, 60);
+  if (roll < 2 + st * 0.2) return 'legendary';
+  if (roll < 10 + st * 0.5) return 'epic';
+  if (roll < 35 + st) return 'rare';
+  return 'common';
+}
+
+function takeBackChest(s, id) {
+  const i = s.chests.findIndex(c => c.id === id);
+  if (i >= 0) s.chests.splice(i, 1);
+}
+
+export function openChest(state, id) {
+  const c = state.chests.find(x => x.id === id);
+  if (!c) return { state, ok: false };
+  const s = clone(state);
+  takeBackChest(s, id);
+  const loot = { ...CHEST_LOOT[c.rarity], rarity: c.rarity };
+  s.gold += loot.gold; s.mana += loot.mana;
+  return { state: s, ok: true, loot };
+}
+
+export const SHADOW_LIST = [
+  { days: 7, name: 'Тень-страж' },
+  { days: 14, name: 'Тень-лучник' },
+  { days: 30, name: 'Тень-рыцарь' },
+  { days: 60, name: 'Тень-маршал' },
+];
+export const shadows = s => SHADOW_LIST.filter(x => (s.best || 0) >= x.days);
+export const nextShadow = s => SHADOW_LIST.find(x => (s.best || 0) < x.days) || null;
+
+export function titles(s) {
+  const kg = s.weights.map(w => w.kg);
+  const lost = kg.length ? Math.max(...kg) - kg[kg.length - 1] : 0;
+  return [
+    { id: 'first', name: 'Пробудившийся', desc: 'Пройти первый ежедневный квест', got: s.counts.clears >= 1 },
+    { id: 'streak7', name: 'Несгибаемый', desc: 'Серия 7 дней', got: s.best >= 7 },
+    { id: 'raid1', name: 'Возвращение на ковёр', desc: 'Первый рейд БЖЖ', got: s.counts.raids >= 1 },
+    { id: 'raids10', name: 'Боец', desc: '10 рейдов БЖЖ', got: s.counts.raids >= 10 },
+    { id: 'boss1', name: 'Охотник на боссов', desc: 'Убить босса недели', got: s.counts.bosses >= 1 },
+    { id: 'minus5', name: 'Сбросивший оковы', desc: '−5 кг от максимума', got: lost >= 5 },
+    { id: 'streak30', name: 'Монарх дисциплины', desc: 'Серия 30 дней', got: s.best >= 30 },
+    { id: 'lvl10', name: 'Охотник ранга D', desc: 'Достичь 10 уровня', got: s.level >= 10 },
+    { id: 'minus15', name: 'Новое тело', desc: '−15 кг от максимума', got: lost >= 15 },
+  ];
+}
+
+export const SHOP = { ps5: { name: 'Час PS5', price: 300 } };
+
+export function buy(state, item) {
+  const it = SHOP[item];
+  if (!it || state.gold < it.price) return { state, ok: false };
+  const s = clone(state);
+  s.gold -= it.price; s.shop[item] = (s.shop[item] || 0) + 1;
+  return { state: s, ok: true };
+}
