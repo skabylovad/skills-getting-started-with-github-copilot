@@ -238,7 +238,7 @@ input,select,textarea{font-size:16px;background:#0e0520;border:1px solid var(--l
 .titles b{display:block;font:13px "Russo One";color:var(--c-legendary)}
 .titles .off b{color:var(--dim)}
 /* Меню */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 6px env(safe-area-inset-bottom);background:linear-gradient(180deg,rgba(10,4,20,.92),#07030f);border-top:1px solid rgba(216,187,255,.25);box-shadow:0 -6px 20px rgba(0,0,0,.6)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0 4px env(safe-area-inset-bottom);background:linear-gradient(180deg,rgba(10,4,20,.92),#07030f);border-top:1px solid rgba(216,187,255,.25);box-shadow:0 -6px 20px rgba(0,0,0,.6)}
 nav button{position:relative;border:0;background:none;clip-path:none;font:600 10.5px Inter;color:var(--dim);min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 0 10px}
 nav button svg{width:24px;height:24px}
 nav button[aria-current=page]{color:#fff;background:radial-gradient(60% 90% at 50% 0,rgba(155,92,255,.4),transparent)}
@@ -278,6 +278,44 @@ nav .dot{position:absolute;top:5px;left:calc(50% + 6px);min-width:16px;height:16
 textarea{width:100%;min-height:90px}
 @media (max-width:360px){.node{width:42px;height:42px}.node img{width:34px;height:34px}.chestN{width:52px;height:52px}.wt2 small{font-size:11.5px}.q{grid-template-columns:52px minmax(0,1fr) auto}.q .ic{width:52px;height:52px}.q .ic img{width:46px;height:46px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Академия */
+.stp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;padding:10px 12px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.stp .n{flex:none;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);font:13px "Russo One";color:var(--sys2)}
+.stp.done .n{background:linear-gradient(180deg,#b06bff,#6a2cff);border:0;color:#fff}
+.stp .t{flex:1}.stp .t small{display:block;color:var(--dim);font-size:12px}
+.stp .go{color:var(--sys2);font:18px "Russo One"}
+.bar2{height:8px;background:#1c0d33;margin:6px 0 2px;overflow:hidden}.bar2 i{display:block;height:100%;background:linear-gradient(90deg,#6a2cff,var(--mag))}
+.back{min-height:40px;padding:6px 12px;margin-bottom:10px}
+.flash{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:18px 12px;border:1px solid var(--line);background:radial-gradient(80% 80% at 50% 0,rgba(155,92,255,.22),rgba(14,5,32,.85))}
+.flash .fr{font:22px "Russo One";letter-spacing:.02em}
+.flash .bk{font:20px "Russo One";color:var(--gold)}
+.flash .fx{color:var(--sys2);font-size:14px}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.grades button{padding:6px 2px;font-size:13px}
+.grades small{display:block;color:var(--dim);font-size:10.5px}
+.say{min-height:36px;padding:4px 10px;font-size:13px}
+.exq{margin-top:10px;padding:10px;border:1px solid rgba(216,187,255,.18);background:rgba(14,5,32,.6)}
+.exq .qq{margin-bottom:8px}
+.exq .val{display:flex;gap:6px}.exq .val input{flex:1;min-height:42px}.exq .val button{min-height:42px}
+.exq.right{border-color:rgba(91,227,166,.55)}.exq.wrong{border-color:rgba(255,59,92,.55)}
+.exq .res{font-size:13px;margin-top:6px}
+.good{color:#5be3a6}
+.theory{line-height:1.6}
+.box2{padding:10px 12px;border-left:2px solid var(--gold);background:rgba(255,204,77,.08);margin:10px 0;font-size:14px}
+.terms{display:grid;gap:6px;margin-top:6px;font-size:13.5px}
+.terms div{padding:6px 8px;background:rgba(14,5,32,.6)}
+.wlist{display:grid;gap:8px}
+.wlist .w{display:flex;gap:8px;align-items:center;padding:8px 10px;background:rgba(14,5,32,.6);border:1px solid rgba(216,187,255,.15)}
+.wlist .w b{font:16px "Russo One";color:var(--gold)}
+.wlist .w div{flex:1}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.cases{display:grid;gap:8px}
+.cases label{display:grid;gap:4px;font-size:13px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pgrid div{padding:8px 10px;background:rgba(14,5,32,.6);border:1px solid rgba(216,187,255,.15)}
+.pgrid b{display:block;font:20px "Russo One";color:var(--sys2)}
+.pgrid small{color:var(--dim);font-size:12px}
+.q .stb{min-height:36px;padding:4px 12px;margin-top:8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -291,6 +329,7 @@ textarea{width:100%;min-height:90px}
 <nav id="nav" aria-label="Разделы">
   <button data-tab="hunter"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 4.6 5 .7-3.6 3.5.9 5L12 13.4 7.5 15.8l.9-5L4.8 7.3l5-.7z" fill="url(#ng)"/><path d="M6 22c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5" stroke="#d8bbff" stroke-width="2" fill="none"/></svg>Охотник</button>
   <button data-tab="quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="m8 12 3 3 5-6"/></svg>Квесты<span class="dot" id="dq" hidden></span></button>
+  <button data-tab="study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0z"/></svg>Учёба</button>
   <button data-tab="gates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="7" ry="10"/><path d="M12 6c2 2 2 10 0 12M12 6c-2 2-2 10 0 12"/></svg>Врата</button>
   <button data-tab="arsenal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 18 6l2-2M14 6l4 4M6 14l4 4"/></svg>Арсенал<span class="dot" id="dc" hidden></span></button>
   <button data-tab="chron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h12l2 2v16H5z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Хроника</button>
@@ -301,6 +340,9 @@ import * as L from './logic.js';
 import { createArena, createIdleHero } from './arena.js';
 import * as U from './ui-model.js';
 import * as T from './train.js';
+import * as S from './study.js';
+import * as E from './course-en.js';
+import * as C from './course-fin.js';
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -310,7 +352,7 @@ const LS = 'hunter-system-v1';
 const RC = { E: '#c9b6e6', D: '#5be3a6', C: '#7fb4ff', B: '#d06bff', A: '#ffb020', S: '#ff3b5c' };
 const RAR = { common: '#b9aed0', rare: '#7fb4ff', epic: '#d06bff', legendary: '#ffb020' };
 const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-const TABS = ['hunter', 'quests', 'gates', 'arsenal', 'chron', 'settings'];
+const TABS = ['hunter', 'quests', 'study', 'gates', 'arsenal', 'chron', 'settings'];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let state = null;
@@ -327,6 +369,11 @@ try { sound = localStorage.getItem('hs-sound') !== '0'; } catch {}
 function prune(s) {
   const keys = Object.keys(s.days).sort();
   for (const k of keys.slice(0, Math.max(0, keys.length - 120))) delete s.days[k];
+  for (const box of [s.study?.en?.days, s.study?.fin?.days]) {
+    if (!box) continue;
+    const ks = Object.keys(box).sort();
+    for (const k of ks.slice(0, Math.max(0, ks.length - 120))) delete box[k];
+  }
   return s;
 }
 function save() {
@@ -480,8 +527,14 @@ function announce(events, srcEl) {
     if (e.type === 'missed') toast('Штрафная зона', `Пропущено дней: ${num(e.count)}. Добавлено штрафное задание.`);
     if (e.type === 'streakLost') toast('Серия прервана', `Была ${num(e.was)} дн. Начни новую сегодня.`);
     if (e.type === 'bossEscaped') toast('Босс ушёл', `${e.name} не был побеждён. Появился новый.`);
-    if (e.type === 'short') toast('Недостаточно', e.need ? `Нужно не меньше ${fmt(e.need)}.` : e.questId === 'workout' ? 'Запиши хотя бы один подход в каждом упражнении.' : 'Введи корректное значение.');
+    if (e.type === 'short') toast('Недостаточно', e.need ? `Нужно не меньше ${fmt(e.need)}.` : e.questId === 'workout' ? 'Запиши хотя бы один подход в каждом упражнении.' : isStudyQ(e.questId) ? 'Сначала пройди сессию во вкладке «Учёба».' : 'Введи корректное значение.');
+    if (e.type === 'testWin') { toast('Мини-тест: босс повержен', `${num(e.score)}% · +40 XP`); SFX.boss(); }
   }
+}
+const isStudyQ = id => !!L.questsForDay(state, L.dayKey(new Date())).find(q => q.id === id)?.study;
+async function copyText(text, title, msg) {
+  try { await navigator.clipboard.writeText(text); toast(title, msg); }
+  catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); try { document.execCommand('copy'); toast(title, msg); } catch { toast('Не удалось', 'Скопируй вручную.'); } t.remove(); }
 }
 function bossChunk(e) {
   const h = $('#bosshp');
@@ -703,8 +756,12 @@ function questCard(key, q, day) {
       <div class="ic">${img(U.questArt(q))}</div>
       <div><div class="qt">${esc(q.title)}${q.target ? ` <span class="dim">${fmt(q.target)} ${esc(q.unit || '')}</span>` : ''}</div>
         <div class="chips"><span class="chip">${L.STAT_NAMES[q.stat] || ''}</span><span class="chip xp">+${num(q.xp)} XP</span>${q.raid ? '<span class="chip raid">Рейд ×3</span>' : ''}${q.id === 'penalty' ? '<span class="chip pen">Штраф</span>' : ''}${streak ? `<span class="chip fire">серия ${streak} дн.</span>` : ''}${d?.value ? `<span class="chip">${fmt(d.value)}${unit}</span>` : ''}${q.workout && d && d.gain > 1 ? `<span class="chip fire">рекордов: ${d.gain - 1}</span>` : ''}${d ? '<span class="stamp">ВЫПОЛНЕНО</span>' : ''}</div>${ctl}</div>
-      <button class="chk" data-act="q" data-id="${esc(q.id)}" aria-label="${d ? 'Отменить' : 'Выполнить'}: ${esc(q.title)}" ${(needsValue || q.workout) && !d ? 'data-needs="1"' : ''}>${d ? CHECK : ''}</button>
-      ${q.workout ? workoutBody(key, q, !!d) : ''}</div>`;
+      <button class="chk" data-act="q" data-id="${esc(q.id)}" aria-label="${d ? 'Отменить' : 'Выполнить'}: ${esc(q.title)}" ${(needsValue || q.workout || q.study) && !d ? 'data-needs="1"' : ''}>${d ? CHECK : ''}</button>
+      ${q.workout ? workoutBody(key, q, !!d) : ''}${q.study && !d ? studyBtn(key, q) : ''}</div>`;
+}
+function studyBtn(key, q) {
+  const p = q.study === 'en' ? S.enPlan(state.study, key, L.keyToDate(key).getDay()) : S.finPlan(state.study, key, L.keyToDate(key).getDay());
+  return `<button class="stb" data-tab="study" style="grid-column:2/-1">Открыть сессию · ${p.parts.filter(x => x.done).length}/${p.parts.length}</button>`;
 }
 function viewQuests(key) {
   const all = L.questsForDay(state, key);
@@ -831,6 +888,202 @@ function viewChron(key) {
       <p class="note" style="margin:8px 0 0">Пройдено дней: <b>${num(state.counts.clears)}</b> · Лучшая серия: <b>${num(state.best)}</b> · Рейдов БЖЖ: <b>${num(state.counts.raids)}</b> · Боссов: <b>${num(state.counts.bosses)}</b></p></section>
     <section class="win"><p class="wt">ТИТУЛЫ</p><div class="titles">${tl}</div></section>`;
 }
+// ---------- Академия ----------
+let sv = null, flip = false;
+const wdNow = key => L.keyToDate(key).getDay();
+function sayEn(text) {
+  try {
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[…]/g, ''));
+    u.lang = 'en-GB'; u.rate = 0.9;
+    const v = speechSynthesis.getVoices().find(x => /^en(-|_)(GB|US)/i.test(x.lang));
+    if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch {}
+}
+const sayBtn = t => `<button class="say" data-act="say" data-t="${esc(t)}" aria-label="Произнести: ${esc(t)}">🔊</button>`;
+const stBack = () => '<button class="back" data-act="sv" data-v="">← Учёба</button>';
+const resLine = (ok, right) => (ok ? '<div class="res good">✓ Верно</div>' : `<div class="res bad">✗ Правильно: <b>${esc(right)}</b></div>`);
+
+function studyQuest(key, kind) {
+  const q = L.questsForDay(state, key).find(x => x.study === kind);
+  return q ? { q, done: !!state.days[key]?.done?.[q.id] } : null;
+}
+// Сессия готова — квест закрывается сам (снять галочку можно в Квестах).
+function autoQuest(key, now) {
+  for (const kind of ['en', 'fin']) {
+    const sq = studyQuest(key, kind);
+    if (!sq || sq.done || !L.studyReady(state, key, kind)) continue;
+    const r = L.toggleQuest(state, key, sq.q.id, now);
+    if (r.state !== state) { state = r.state; announce(r.events); }
+  }
+}
+function studyDo(fn) {
+  const now = new Date(), key = L.dayKey(now);
+  state = { ...state, study: fn(state.study, key) };
+  autoQuest(key, now);
+  save(); render(); focusNext();
+}
+function focusNext() { setTimeout(() => document.querySelector('#view input[data-auto]')?.focus({ preventScroll: true }), 30); }
+
+function partRow(p, i, kind) {
+  const sub = p.id === 'words' ? (p.need ? `${p.need} фраз` : 'сегодня без новых: сначала долги') : p.id === 'rev' || p.id === 'terms' ? (p.done ? 'готово' : `к повторению: ${p.need}`) : p.min ? `≈${p.min} мин` : '';
+  const v = { words: 'words', rev: 'rev-en', gram: 'gram', listen: 'listen', speak: 'speak', test: 'test', terms: 'rev-fin', lesson: 'fin', mix: 'fin', case: 'case' }[p.id];
+  return `<button class="stp ${p.done ? 'done' : ''}" data-act="sv" data-v="${v}"><span class="n">${p.done ? '✓' : i + 1}</span><span class="t">${esc(p.title)}<small>${esc(sub)}</small></span><span class="go">›</span></button>`;
+}
+function questLine(key, kind, ready) {
+  const sq = studyQuest(key, kind);
+  if (!sq) return '';
+  if (sq.done) return '<p class="note good" style="margin:10px 0 0">✓ Квест дня засчитан</p>';
+  return `<p class="note" style="margin:10px 0 0">${ready ? 'Сессия пройдена.' : 'Пройди все шаги — квест засчитается сам.'}</p>`;
+}
+
+function viewStudyHub(key) {
+  const wd = wdNow(key), st = state.study;
+  const ep = S.enPlan(st, key, wd), fp = S.finPlan(st, key, wd), pr = S.progress(st);
+  const fl = S.finLesson(st, key);
+  const mod = fl ? C.MODULES.find(m => m.id === fl.mod) : null;
+  const hours = (pr.enMin / 60).toFixed(1).replace('.', ',');
+  return `<section class="win"><p class="wt" data-type>ENGLISH · СЕССИЯ ДНЯ</p>
+      <div class="row"><span class="note" style="margin:0">Часы к B1: <b>${hours}</b> из ${S.B1_HOURS}</span><span class="sp"></span><span class="chip">A2 → B1</span></div>
+      <div class="bar2"><i style="width:${Math.max(1, pr.b1Pct)}%"></i></div>
+      ${ep.parts.map((p, i) => partRow(p, i, 'en')).join('')}${questLine(key, 'en', ep.ready)}</section>
+    <section class="win"><p class="wt">ФИН. АНАЛИЗ · ${fp.kind === 'case' ? 'КЕЙС НЕДЕЛИ' : fp.kind === 'mix' ? 'ПРАКТИКА' : 'УРОК ДНЯ'}</p>
+      <div class="row"><span class="note" style="margin:0">${mod ? `Модуль: <b>${esc(mod.title)}</b>` : 'Курс пройден — практика'}</span><span class="sp"></span><span class="chip">${pr.finDone} / ${pr.finAll}</span></div>
+      <div class="bar2"><i style="width:${Math.max(1, Math.round(pr.finDone / pr.finAll * 100))}%"></i></div>
+      ${fp.parts.map((p, i) => partRow(p, i, 'fin')).join('')}${questLine(key, 'fin', fp.ready)}</section>
+    ${viewProgress(pr)}
+    <p class="note">[СИСТЕМА] Метод: интервальное повторение и активное вспоминание. Говори вслух, прежде чем перевернуть карточку.</p>`;
+}
+
+function viewProgress(pr) {
+  const acc = C.MODULES.filter(m => pr.finAcc[m.id] !== undefined).map(m => `<div><b>${pr.finAcc[m.id]}%</b><small>${esc(m.title)}</small></div>`).join('');
+  const tests = pr.tests.slice(-4).map(t => `${t.key.slice(8)}.${t.key.slice(5, 7)}: <b class="${t.win ? 'good' : 'bad'}">${t.score}%</b>`).join(' · ');
+  return `<section class="win"><p class="wt">ПРОГРЕСС</p>
+    <div class="pgrid">
+      <div><b>${pr.words}</b><small>слов в работе из ${pr.wordsAll}</small></div>
+      <div><b>${pr.mature}</b><small>выучено (интервал ≥ 21 дн.)</small></div>
+      <div><b>${pr.grammarDone} / ${pr.grammarAll}</b><small>уроков грамматики</small></div>
+      <div><b>${pr.mine}</b><small>карточек из своих ошибок</small></div>
+      ${acc}
+    </div>
+    ${tests ? `<p class="note" style="margin:10px 0 0">Мини-тесты: ${tests}</p>` : ''}
+    <p class="note" style="margin:8px 0 0">Ориентир Cambridge: ≈200 часов на уровень CEFR. B2 ≈ IELTS 5.5–6.5.</p></section>`;
+}
+
+function viewWords(key) {
+  const st = state.study, batch = S.newWords(st, key), d = st.en.days[key] || {};
+  if (d.words || !batch.length) return `${stBack()}<section class="win"><p class="wt">НОВЫЕ СЛОВА</p><p>${d.words ? 'Слова дня уже в повторении.' : 'Сегодня без новых слов: сначала разбери долги повторения (больше 80 карточек).'}</p><button class="cta" data-act="sv" data-v="rev-en" style="width:100%">К повторению</button></section>`;
+  return `${stBack()}<section class="win"><p class="wt">НОВЫЕ СЛОВА · ${batch.length}</p>
+    <p class="note" style="margin-top:0">Прочитай вслух фразу и пример, нажми 🔊 и повтори за диктором. Потом — в повторение.</p>
+    <div class="wlist">${batch.map(([e, ru, ex]) => `<div class="w"><div><b>${esc(e)}</b> — ${esc(ru)}<div class="note" style="margin:2px 0 0">${esc(ex)}</div></div>${sayBtn(ex)}</div>`).join('')}</div>
+    <button class="cta" data-act="intro" style="width:100%;margin-top:12px">Учить — в повторение</button></section>`;
+}
+
+function viewReview(key, kind) {
+  const st = state.study, due = S.dueFor(st, key, kind), d = (kind === 'fin' ? st.fin.days : st.en.days)[key] || {};
+  const cap = kind === 'fin' ? S.FIN_REV_CAP : S.REV_CAP;
+  const title = kind === 'fin' ? 'ТЕРМИНЫ RU → EN' : 'ПОВТОРЕНИЕ';
+  if (!due.length || (d.rev || 0) >= cap) return `${stBack()}<section class="win"><p class="wt">${title}</p><p class="good">✓ На сегодня всё повторено${due.length ? ' (лимит дня)' : ''}.</p><button class="cta" data-act="sv" data-v="" style="width:100%">Дальше</button></section>`;
+  const c = due[0];
+  const hint = kind === 'fin' ? 'Вспомни термин по-английски и что он значит' : c.deck === 'my' ? 'Скажи правильно вслух' : 'Скажи вслух по-английски';
+  return `${stBack()}<section class="win"><p class="wt">${title}</p>
+    <div class="row"><span class="note" style="margin:0">Осталось: <b>${due.length}</b></span><span class="sp"></span><span class="chip">${c.deck === 'my' ? 'мои ошибки' : c.deck === 'fin' ? 'финансы' : 'слова'}</span></div>
+    <div class="flash" style="margin-top:8px"><div class="fr">${esc(c.front)}</div>
+      ${flip ? `<div class="bk">${esc(c.back)}</div>${c.ex ? `<div class="fx">${esc(c.ex)}</div>` : ''}${kind === 'fin' ? '' : sayBtn(c.ex || c.back)}` : `<div class="note">${hint}</div>`}</div>
+    ${flip ? `<div class="grades">
+        <button data-act="grade" data-g="1" data-id="${esc(c.id)}">Снова<small>не вспомнил</small></button>
+        <button data-act="grade" data-g="2" data-id="${esc(c.id)}">Трудно<small>с трудом</small></button>
+        <button class="cta" data-act="grade" data-g="3" data-id="${esc(c.id)}">Хорошо<small style="color:#eee">вспомнил</small></button>
+        <button data-act="grade" data-g="4" data-id="${esc(c.id)}">Легко<small>сразу</small></button></div>`
+      : '<button class="cta" data-act="flip" style="width:100%;margin-top:10px">Показать ответ</button>'}</section>`;
+}
+
+function exBlock(x, ans, i, act, numeric) {
+  const a = ans?.[i];
+  const q = esc(x.q).replace('___', '<b class="g">___</b>');
+  if (a) return `<div class="exq ${a.ok ? 'right' : 'wrong'}"><div class="qq">${i + 1}. ${q}</div><div class="note" style="margin:0">Ты: ${esc(a.text)}</div>${resLine(a.ok, numeric ? `${String(x.a).replace('.', ',')} ${x.unit || ''}` : x.a[0])}${numeric && !a.ok ? `<div class="note" style="margin:4px 0 0">Формула: ${esc(x.hint)}</div>` : ''}</div>`;
+  return `<div class="exq"><div class="qq">${i + 1}. ${q}</div><div class="val"><input id="x-${i}" data-auto ${numeric ? 'inputmode="decimal"' : 'autocapitalize="off" autocomplete="off" spellcheck="false"'} placeholder="${numeric ? 'ответ' : 'впиши слово'}" aria-label="Ответ ${i + 1}"><button data-act="${act}" data-i="${i}">OK</button></div></div>`;
+}
+
+function viewGrammar(key) {
+  const st = state.study, g = S.grammarFor(st, key), d = st.en.days[key]?.gram;
+  const ans = d?.ans || [], right = ans.filter(a => a?.ok).length, all = ans.filter(Boolean).length === g.ex.length;
+  const foot = d?.passed ? `<p class="good">✓ Урок пройден: ${right} из ${g.ex.length}.</p><button class="cta" data-act="sv" data-v="" style="width:100%">Дальше</button>`
+    : all ? `<p class="bad">${right} из ${g.ex.length} — нужно ${Math.ceil(g.ex.length * S.PASS_GRAMMAR)}. Перечитай правило и попробуй ещё раз.</p><button class="cta" data-act="gretry" style="width:100%">Ещё раз</button>` : '';
+  return `${stBack()}<section class="win"><p class="wt">ГРАММАТИКА · ${g.index + 1} / ${S.progress(st).grammarAll}</p>
+    <h3 style="margin-bottom:8px">${esc(g.title)}</h3><p class="theory">${esc(g.rule)}</p>
+    <div class="wlist">${g.examples.map(e => `<div class="w"><div>${esc(e)}</div>${sayBtn(e)}</div>`).join('')}</div>
+    <p class="note">Впиши пропущенное слово. Сокращения (don’t, I’m) засчитываются.</p>
+    ${g.ex.map((x, i) => exBlock(x, ans, i, 'gans')).join('')}${foot}</section>`;
+}
+
+function viewTest(key) {
+  const st = state.study, items = S.testItems(st, key), d = st.en.days[key]?.test, r = S.testResult(st, key);
+  const foot = r.done ? `<p class="${r.win ? 'good' : 'bad'}">${r.win ? '✓ Босс недели повержен' : 'Босс устоял'}: ${r.right} из ${r.total} (${r.score}%). ${r.win ? '+40 XP к квесту English.' : 'Повтори слабые места — в следующее воскресенье реванш.'}</p><button class="cta" data-act="sv" data-v="" style="width:100%">Дальше</button>` : '';
+  return `${stBack()}<section class="win alert"><p class="wt">МИНИ-ТЕСТ НЕДЕЛИ</p>
+    <p class="note" style="margin-top:0">${items.length} вопросов по выученному: слова и грамматика. ≥ 70% — босс повержен. Без подсказок!</p>
+    ${items.map((x, i) => exBlock(x, d?.ans, i, 'tans')).join('')}${foot}</section>`;
+}
+
+function viewListen(key) {
+  const d = state.study.en.days[key] || {};
+  return `${stBack()}<section class="win"><p class="wt">АУДИРОВАНИЕ · 10 МИН</p>
+    <p class="theory">1) Послушай выпуск <b>без текста</b> — пойми общий смысл. 2) Послушай <b>с транскриптом</b>. 3) Выбери 3 фразы и повтори вслух за диктором (shadowing). 4) Напиши одной-двумя фразами по-английски, о чём было.</p>
+    ${E.LISTEN.map(l => `<a class="stp" href="${esc(l.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border:1px solid var(--line);background:rgba(18,7,34,.8)"><span class="n">▶</span><span class="t">${esc(l.title)}<small>${esc(l.note)}</small></span><span class="go">↗</span></a>`).join('')}
+    <textarea id="listen" placeholder="It was about…  (минимум 5 английских слов)" aria-label="О чём было, по-английски" style="margin-top:12px" autocapitalize="sentences">${esc(d.listen || '')}</textarea>
+    <button class="cta" data-act="listen" style="width:100%;margin-top:8px">Сохранить</button></section>`;
+}
+
+function viewSpeak(key) {
+  const d = state.study.en.days[key] || {}, topic = S.speakTopic(key), pairs = d.speak || [];
+  const row = i => `<div class="pair"><input id="sw-${i}" value="${esc(pairs[i]?.[0] || '')}" placeholder="Я сказал" aria-label="Ошибка ${i + 1}" autocapitalize="off"><input id="sr-${i}" value="${esc(pairs[i]?.[1] || '')}" placeholder="Правильно" aria-label="Правильно ${i + 1}" autocapitalize="off"></div>`;
+  return `${stBack()}<section class="win"><p class="wt">РАЗГОВОР С CLAUDE · 10 МИН</p>
+    <p>Тема: <b>${esc(topic)}</b></p>
+    <p class="theory">1) Скопируй задание. 2) Открой приложение Claude → голосовой режим, вставь задание. 3) Говори 10 минут. 4) В конце Claude назовёт 3 твои ошибки — перенеси их сюда. Они станут карточками.</p>
+    <button data-act="tutor" style="width:100%">Скопировать задание для Claude</button>
+    <p class="note" style="margin:12px 0 0">Мои 3 ошибки:</p>${[0, 1, 2].map(row).join('')}
+    <button class="cta" data-act="speak" style="width:100%;margin-top:10px">Сохранить ошибки</button>
+    ${pairs.length >= 3 ? '<p class="good">✓ Готово. Ошибки придут в повторение завтра.</p>' : ''}</section>`;
+}
+
+function viewFin(key) {
+  const st = state.study, wd = wdNow(key), fp = S.finPlan(st, key, wd), d = S.finDay(st, key);
+  const probs = S.finProblems(st, key), ans = d.ans || [];
+  const right = ans.filter(a => a?.ok).length, all = ans.filter(Boolean).length === probs.length;
+  const passed = fp.kind === 'lesson' ? !!d.passed : right >= S.PASS_FIN;
+  const foot = passed ? `<p class="good">✓ Засчитано: ${right} из ${probs.length}.</p><button class="cta" data-act="sv" data-v="" style="width:100%">Дальше</button>`
+    : all ? `<p class="bad">${right} из ${probs.length} — нужно ${S.PASS_FIN}. Новые числа, та же логика.</p><button class="cta" data-act="fretry" style="width:100%">Новые задачи</button>` : '';
+  const tasks = probs.map((p, i) => exBlock(p, ans, i, 'fans', true)).join('');
+  if (fp.kind === 'mix') return `${stBack()}<section class="win"><p class="wt">СМЕШАННАЯ ПРАКТИКА</p><p class="note" style="margin-top:0">Задачи из пройденных тем вперемешку — так знания держатся дольше. Ответ ±1%, можно с запятой.</p>${tasks}${foot}</section>`;
+  const l = S.finLesson(st, key), mod = C.MODULES.find(m => m.id === l.mod);
+  return `${stBack()}<section class="win"><p class="wt">УРОК ${l.index + 1} · ${esc(mod?.title || '')}</p>
+    <h3 style="margin-bottom:8px">${esc(l.title)}</h3><p class="theory">${esc(l.theory)}</p>
+    <div class="box2"><b>Пример.</b> ${esc(l.example)}</div>
+    <p class="note" style="margin:0 0 4px">Термины (попадут в карточки):</p>
+    <div class="terms">${l.terms.map(([ru, en, def]) => `<div><b>${esc(en)}</b> — ${esc(ru)}<br><span class="dim">${esc(def)}</span></div>`).join('')}</div>
+    <p class="note">Глубже: ${esc(l.deeper)} · CFA: ${esc(mod?.cfa || '')}</p>
+    ${d.read ? `<p class="wt" style="margin-top:14px">ЗАДАЧИ · нужно ${S.PASS_FIN} из 5</p><p class="note" style="margin-top:0">Ответ ±1%, можно с запятой. Считай на калькуляторе или в Excel.</p>${tasks}${foot}`
+      : '<button class="cta" data-act="read" style="width:100%">Прочитал — к задачам</button>'}</section>`;
+}
+
+function viewCase(key) {
+  const d = S.finDay(state.study, key), v = d.vals || {};
+  const comp = d.company || C.CASE_COMPANIES[L.isoWeek(key) % C.CASE_COMPANIES.length];
+  return `${stBack()}<section class="win"><p class="wt">КЕЙС НЕДЕЛИ</p>
+    <p class="theory">Возьми последний годовой отчёт компании (сайт компании → Investors / Инвесторам, или kase.kz). Посчитай 6 метрик и напиши вывод: стоит ли фонду интересоваться компанией и какой главный риск.</p>
+    <label class="note">Компания <input id="c-company" value="${esc(comp)}" list="c-list" style="width:100%;margin-top:4px"></label>
+    <datalist id="c-list">${C.CASE_COMPANIES.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="cases" style="margin-top:10px">${C.CASE_METRICS.map(m => `<label>${esc(m.name)}<input id="c-${m.id}" inputmode="decimal" value="${esc(v[m.id] || '')}" placeholder="${esc(m.hint)}"></label>`).join('')}</div>
+    <textarea id="c-note" placeholder="Вывод в 2–3 предложения (минимум 60 знаков)" style="margin-top:10px" aria-label="Вывод">${esc(d.note || '')}</textarea>
+    <div class="row" style="margin-top:8px"><button data-act="casecopy">Скопировать для Claude</button><span class="sp"></span><button class="cta" data-act="case">Сохранить</button></div>
+    ${S.finPlan(state.study, key, wdNow(key)).ready ? '<p class="good">✓ Кейс засчитан. Отправь его Claude — разберём вместе.</p>' : ''}</section>`;
+}
+
+function viewStudy(key) {
+  const v = { words: viewWords, 'rev-en': k => viewReview(k, 'en'), 'rev-fin': k => viewReview(k, 'fin'), gram: viewGrammar, test: viewTest, listen: viewListen, speak: viewSpeak, fin: viewFin, case: viewCase }[sv];
+  return v ? v(key) : viewStudyHub(key);
+}
+
 function viewSettings() {
   const statOpts = sel => L.STATS.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${L.STAT_NAMES[k]}</option>`).join('');
   const tpls = state.templates.map((t, i) => `<div class="tpl">
@@ -855,6 +1108,9 @@ function viewSettings() {
     <section class="win"><p class="wt">ШАБЛОНЫ ЗАДАНИЙ</p>${tpls}
       <div class="row" style="margin-top:10px"><button data-act="tadd">+ Задание</button><span class="sp"></span><button class="cta" data-act="tsave">Сохранить</button></div>
       <p class="note">Начни с малого. Держится серия неделю — подними цель.</p></section>
+    <section class="win"><p class="wt">МАТЕРИАЛЫ ОТ CLAUDE</p><p class="note" style="margin-top:0">Курс можно расширять: попроси Claude «пакет для Системы» (новые слова, уроки грамматики или финансов) и вставь JSON сюда.</p>
+      <textarea id="pack" placeholder='{"type":"en-words","items":[["carry out","проводить","We carried out due diligence."]]}' aria-label="Пакет материалов"></textarea>
+      <button data-act="pack" style="margin-top:8px">Добавить в курс</button></section>
     <section class="win"><p class="wt">РЕЗЕРВНАЯ КОПИЯ</p><p class="note" style="margin-top:0">Прогресс сохраняется автоматически. Копия — на всякий случай.</p>
       <button data-act="copy">Скопировать данные</button>
       <textarea id="imp" placeholder="Вставь сюда скопированные данные" aria-label="Данные для восстановления" style="margin-top:10px"></textarea>
@@ -889,7 +1145,7 @@ function render() {
   const now = new Date(), key = L.dayKey(now);
   stopBattle();
   hud();
-  const v = { hunter: () => viewHunter(key, now), quests: () => viewQuests(key), gates: () => viewGates(key, now), arsenal: viewArsenal, chron: () => viewChron(key), settings: viewSettings }[tab];
+  const v = { hunter: () => viewHunter(key, now), quests: () => viewQuests(key), study: () => viewStudy(key), gates: () => viewGates(key, now), arsenal: viewArsenal, chron: () => viewChron(key), settings: viewSettings }[tab];
   document.body.classList.toggle('sub', tab !== 'hunter');
   $('#view').innerHTML = v();
   for (const b of document.querySelectorAll('nav button')) {
@@ -929,7 +1185,52 @@ document.addEventListener('click', async ev => {
     fly(b, '#pg', 'coin', 8); SFX.coin();
     state = r.state; save(); closeOverlay(); render(); return;
   }
-  if (b.dataset.tab) { go(b.dataset.tab); return; }
+  if (b.dataset.tab) { if (b.dataset.tab === 'study') { sv = b.dataset.v || null; flip = false; } go(b.dataset.tab); return; }
+  if (act === 'sv') { sv = b.dataset.v || null; flip = false; render(); scrollTo(0, 0); focusNext(); return; }
+  if (act === 'say') { sayEn(b.dataset.t); return; }
+  if (act === 'intro') { sv = 'rev-en'; flip = false; studyDo((st, k) => S.introduceWords(st, k)); scrollTo(0, 0); return; }
+  if (act === 'flip') { flip = true; render(); return; }
+  if (act === 'grade') { flip = false; const g = Number(b.dataset.g), id = b.dataset.id; if (g >= 3) SFX.quest(); studyDo((st, k) => S.gradeCard(st, id, g, k)); return; }
+  if (act === 'gans' || act === 'tans' || act === 'fans') {
+    const i = Number(b.dataset.i), inp = document.getElementById('x-' + i);
+    if (!inp || !inp.value.trim()) { inp?.focus(); return; }
+    const text = inp.value.trim();
+    const fn = act === 'gans' ? S.answerGrammar : act === 'tans' ? S.answerTest : S.answerFin;
+    studyDo((st, k) => fn(st, k, i, text));
+    const last = act === 'tans' ? state.study.en.days[key]?.test?.ans?.[i] : act === 'gans' ? state.study.en.days[key]?.gram?.ans?.[i] : S.finDay(state.study, key).ans?.[i];
+    if (last?.ok) SFX.quest(); else SFX.undo();
+    return;
+  }
+  if (act === 'gretry') { studyDo((st, k) => S.retryGrammar(st, k)); scrollTo(0, 0); return; }
+  if (act === 'fretry') { studyDo((st, k) => S.retryFin(st, k)); return; }
+  if (act === 'read') { studyDo((st, k) => S.readLesson(st, k)); return; }
+  if (act === 'listen') {
+    const t = $('#listen').value.trim();
+    if ((t.match(/[a-z]+/gi) || []).length < 5) { toast('Мало', 'Напиши хотя бы 5 английских слов: It was about…'); $('#listen').focus(); return; }
+    studyDo((st, k) => S.saveListen(st, k, t)); toast('Сохранено', 'Аудирование засчитано.'); return;
+  }
+  if (act === 'speak') {
+    const pairs = [0, 1, 2].map(i => [$('#sw-' + i).value, $('#sr-' + i).value]);
+    studyDo((st, k) => S.saveSpeak(st, k, pairs));
+    toast('Сохранено', (state.study.en.days[key]?.speak || []).length >= 3 ? 'Ошибки станут карточками.' : 'Нужно 3 пары «я сказал → правильно».'); return;
+  }
+  if (act === 'tutor') { await copyText(E.TUTOR_PROMPT.replace('{topic}', S.speakTopic(key)), 'Задание скопировано', 'Вставь его в Claude и включи голосовой режим.'); return; }
+  if (act === 'case' || act === 'casecopy') {
+    const vals = Object.fromEntries(C.CASE_METRICS.map(m => [m.id, $('#c-' + m.id).value]));
+    const note = $('#c-note').value, company = $('#c-company').value;
+    studyDo((st, k) => S.saveCase(st, k, vals, note, company));
+    if (act === 'casecopy') {
+      const text = `Проверь мой кейс недели по компании ${company}. Я на начальном уровне фин. анализа, объясняй просто.\n` + C.CASE_METRICS.map(m => `${m.name}: ${vals[m.id] || '—'}`).join('\n') + `\nВывод: ${note}\nСкажи, где я ошибся в расчётах или логике, и что ещё стоило посмотреть.`;
+      await copyText(text, 'Скопировано', 'Вставь в чат с Claude.');
+    } else toast('Сохранено', S.finPlan(state.study, key, wdNow(key)).ready ? 'Кейс засчитан.' : 'Нужны все 6 чисел и вывод от 60 знаков.');
+    return;
+  }
+  if (act === 'pack') {
+    const r = S.importPack(state.study, $('#pack').value.trim());
+    if (r.error) { toast('Не подошло', r.error); return; }
+    state = { ...state, study: r.st }; save(); render(); toast('Материалы добавлены', `+${r.added} в курс.`); return;
+  }
+
   if (act === 'q') {
     const id = b.dataset.id, inp = document.getElementById('v-' + id);
     if (b.dataset.needs && inp && !inp.value) { inp.focus(); return; }
@@ -1003,6 +1304,10 @@ document.addEventListener('click', async ev => {
     if (!resetArm) { resetArm = true; render(); return; }
     resetArm = false; state = L.newState(now); save(); render(); toast('Новое пробуждение', 'Система перезапущена.');
   }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter' || !ev.target.matches?.('input[id^="x-"]')) return;
+  ev.preventDefault(); ev.target.parentElement.querySelector('button')?.click();
 });
 document.addEventListener('change', ev => {
   if (ev.target.id === 'snd') { sound = ev.target.checked; try { localStorage.setItem('hs-sound', sound ? '1' : '0'); } catch {} return; }
