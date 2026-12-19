@@ -164,8 +164,9 @@ export function enPlan(st, key, wd) {
   const d = enDay(st, key);
   const due = dueFor(st, key, 'en').length;
   const nw = d.words ? d.words : newWords(st, key).length;
-  const parts = [{ id: 'words', title: 'Новые слова', need: nw, done: !!d.words || nw === 0 }];
-  parts.push({ id: 'rev', title: 'Повторение', need: due, done: due === 0 || (d.rev || 0) >= REV_CAP });
+  const wordsDone = !!d.words || nw === 0;
+  const parts = [{ id: 'words', title: 'Новые слова', need: nw, done: wordsDone }];
+  parts.push({ id: 'rev', title: 'Повторение', need: due, done: wordsDone && (due === 0 || (d.rev || 0) >= REV_CAP) });
   if (wd === 0 && hasTest(st)) {
     const r = testResult(st, key);
     parts.push({ id: 'test', title: 'Мини-тест недели', done: r.done, win: r.win });

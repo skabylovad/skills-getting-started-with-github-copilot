@@ -32,6 +32,7 @@ function passFin(st, k) {
 test('Monday English plan: words, reviews, grammar, listening; no speaking or test', () => {
   const p = en(S.newStudy(), MON);
   assert.deepEqual(p.parts.map(x => x.id), ['words', 'rev', 'gram', 'listen']);
+  assert.ok(!part(p, 'rev').done, 'reviews are not done before today\'s words are introduced');
   assert.ok(!p.ready);
   const t = en(S.newStudy(), TUE);
   assert.ok(part(t, 'speak'), 'Tuesday has speaking');
@@ -62,6 +63,10 @@ test('reviews part is done after 100 reviews even if more are due', () => {
   let st = S.newStudy();
   st.cards = Array.from({ length: 150 }, (_, i) => ({ id: 'x' + i, deck: 'en', front: 'a', back: 'b', ex: '', due: '2026-12-01', ivl: 3, ease: 2.5, reps: 2, lapses: 0 }));
   for (let i = 0; i < 100; i++) st = S.gradeCard(st, 'x' + i, 3, MON);
+  // долг упал до 50 — новые слова снова доступны; после них повторение закрыто по лимиту дня
+  assert.ok(!part(en(st, MON), 'words').done);
+  st = S.introduceWords(st, MON);
+  assert.ok(S.dueFor(st, MON, 'en').length > 0);
   assert.ok(part(en(st, MON), 'rev').done);
 });
 
