@@ -55,10 +55,13 @@ input,select,textarea{font-size:16px;background:#060c18;border:1px solid var(--l
 .hpbar{position:relative;height:16px;background:#1a0710;border:1px solid rgba(255,77,109,.5);overflow:hidden}
 .hpbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8a0f2a,#ff4d6d);box-shadow:0 0 10px rgba(255,77,109,.6);transition:width .6s}
 .hpbar span{position:absolute;inset:0;font-size:11px;line-height:14px;text-align:center;font-weight:800;text-shadow:0 0 3px #000}
-.scene{position:relative;height:310px;overflow:hidden;margin:0 -14px 14px;background:radial-gradient(60% 55% at 50% 42%,rgba(63,169,255,.25),transparent 70%),linear-gradient(180deg,#040a18,#071430 60%,#02040a)}
+.scene{position:relative;height:380px;overflow:hidden;margin:0 -14px 14px;background:radial-gradient(60% 55% at 50% 42%,rgba(63,169,255,.25),transparent 70%),linear-gradient(180deg,#040a18,#071430 60%,#02040a)}
 .scene .floor{position:absolute;left:-20%;right:-20%;bottom:0;height:80px;background:linear-gradient(180deg,transparent,rgba(63,169,255,.15)),repeating-linear-gradient(90deg,rgba(63,169,255,.18) 0 1px,transparent 1px 40px);transform:perspective(200px) rotateX(55deg);transform-origin:bottom}
 .scene .portal{position:absolute;left:50%;top:10px;width:240px;height:240px;margin-left:-120px;opacity:.9}
-.scene .hero{position:absolute;left:50%;bottom:16px;width:170px;margin-left:-85px;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.scene .hero{position:absolute;left:50%;bottom:22px;width:186px;margin-left:-93px;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.heroimg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 14px rgba(63,169,255,.55))}
+.heroimg.dim{filter:brightness(.7) saturate(.55) drop-shadow(0 0 6px rgba(63,169,255,.3))}
+.fighter .heroimg{width:78%;margin:0 auto;filter:drop-shadow(0 0 8px rgba(63,169,255,.6))}
 @keyframes breathe{50%{transform:scaleY(1.015) translateY(-2px)}}
 .scene .aura{position:absolute;left:50%;bottom:6px;width:250px;height:270px;margin-left:-125px;background:radial-gradient(50% 55% at 50% 60%,var(--aura),transparent 70%);animation:pulse 2.4s ease-in-out infinite;filter:blur(4px)}
 @keyframes pulse{50%{opacity:.6;transform:scale(1.04)}}
@@ -88,7 +91,7 @@ input,select,textarea{font-size:16px;background:#060c18;border:1px solid var(--l
 .prog i.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .arena{position:relative;height:230px;overflow:hidden;margin:-4px -4px 10px;background:var(--arena)}
 .arena .ground{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 30px)}
-.fighter{position:absolute;bottom:14px;left:6%;width:105px}
+.fighter{position:absolute;bottom:10px;left:5%;width:110px}
 .fighter.atk{animation:lunge .35s ease-out}
 @keyframes lunge{40%{transform:translateX(55px) rotate(4deg)}}
 .mob{position:absolute;bottom:22px;right:6%;width:125px;transition:opacity .3s,transform .3s}
@@ -372,6 +375,12 @@ function emblem(rank, size = 54) {
   const c = RC[rank] || RC.E;
   return `<div class="emb" style="--rc:${c};width:${size}px;height:${size}px;margin:0 auto"><svg viewBox="0 0 60 60"><path d="M30 2 55 16v28L30 58 5 44V16z" fill="rgba(5,12,26,.9)" stroke="${c}" stroke-width="2.5"/><path d="M30 9 49 20v20L30 51 11 40V20z" fill="none" stroke="${c}" stroke-opacity=".4"/></svg><b style="font-size:${Math.round(size * 0.45)}px">${esc(rank)}</b></div>`;
 }
+const HERO_IMG = 'img/hero-e.webp';
+let heroOk = true;
+function heroArt(dim) {
+  return heroOk ? `<img class="heroimg ${dim ? 'dim' : ''}" src="${HERO_IMG}" alt="Твой охотник" decoding="async">` : hunterSvg(dim);
+}
+document.addEventListener('error', e => { if (e.target?.classList?.contains('heroimg') && heroOk) { heroOk = false; render(); } }, true);
 function hunterSvg(dim) {
   const eye = dim ? '#6f84a8' : '#8fe3ff';
   return `<svg viewBox="0 0 200 260" role="img" aria-label="Охотник">
@@ -482,7 +491,7 @@ function viewHunter(key) {
   return `
   <div class="scene" style="--aura:rgba(63,169,255,${aura})">
     ${portalSvg(RC[state.gate] || RC.E)}<div class="floor"></div><div class="aura"></div>${parts}
-    <div class="hero">${hunterSvg(cool.length > 2)}</div>
+    <div class="hero">${heroArt(cool.length > 2)}</div>
     <div class="tag"><div class="note">Серия</div><div class="disp">${num(state.streak)} <span style="font-size:13px" class="dim">дн.</span></div></div>
     <div class="pw"><div class="note">Сила</div><div class="big" style="font-size:36px">${fmt(p)}</div></div>
     <div class="nm">ОХОТНИК РАНГА ${L.rankFor(state.level)}</div>
@@ -539,7 +548,7 @@ function viewGates(key, now) {
   <section class="win" style="padding-top:12px"><p class="wt">${esc(gate.name.toUpperCase())}</p>
     <div class="arena" style="--arena:radial-gradient(60% 70% at 72% 60%,${c}33,transparent 70%),linear-gradient(180deg,#040814,#0a1428)">
       <div class="ground"></div><div class="kc" id="kc">УБИТО: 0</div><div class="gn" style="color:${c}">${esc(MOBS[gate.id].n)}</div>
-      <div class="fighter" id="fighter">${hunterSvg(false)}</div>
+      <div class="fighter" id="fighter">${heroArt(false)}</div>
       <div class="mobhp"><i id="mobhp" style="width:100%"></i></div>
       <div class="mob" id="mob">${mobSvg(gate.id)}</div>
     </div>
