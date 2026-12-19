@@ -61,6 +61,12 @@ input,select,textarea{font-size:16px;background:#060c18;border:1px solid var(--l
 .scene .hero{position:absolute;left:50%;bottom:22px;width:186px;margin-left:-93px;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
 .heroimg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 14px rgba(63,169,255,.55))}
 .heroimg.dim{filter:brightness(.7) saturate(.55) drop-shadow(0 0 6px rgba(63,169,255,.3))}
+.mobimg{display:block;width:100%;height:auto;transform:scaleX(1);filter:drop-shadow(0 0 10px rgba(255,60,90,.35))}
+.skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font-size:12px}
+.skins div{position:relative;padding:6px 2px;border:1px solid var(--line);background:rgba(8,18,38,.6)}
+.skins div.cur{border-color:var(--sys2);box-shadow:inset 0 0 16px rgba(63,169,255,.3)}
+.skins img{display:block;width:100%;height:120px;object-fit:contain}
+.skins .off img{filter:brightness(0) drop-shadow(0 0 4px rgba(63,169,255,.6))}
 .fighter .heroimg{width:78%;margin:0 auto;filter:drop-shadow(0 0 8px rgba(63,169,255,.6))}
 @keyframes breathe{50%{transform:scaleY(1.015) translateY(-2px)}}
 .scene .aura{position:absolute;left:50%;bottom:6px;width:250px;height:270px;margin-left:-125px;background:radial-gradient(50% 55% at 50% 60%,var(--aura),transparent 70%);animation:pulse 2.4s ease-in-out infinite;filter:blur(4px)}
@@ -94,13 +100,13 @@ input,select,textarea{font-size:16px;background:#060c18;border:1px solid var(--l
 .fighter{position:absolute;bottom:10px;left:5%;width:110px}
 .fighter.atk{animation:lunge .35s ease-out}
 @keyframes lunge{40%{transform:translateX(55px) rotate(4deg)}}
-.mob{position:absolute;bottom:22px;right:6%;width:125px;transition:opacity .3s,transform .3s}
+.mob{position:absolute;bottom:14px;right:3%;width:150px;transition:opacity .3s,transform .3s}
 .mob.hit{animation:shake .25s}
 @keyframes shake{25%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
 .mob.dead{opacity:0;transform:scale(.6)}
 .mob.spawn{animation:spawn .4s ease-out}
 @keyframes spawn{from{opacity:0;transform:translateY(20px) scale(.7)}}
-.mobhp{position:absolute;right:6%;bottom:150px;width:125px;height:6px;background:#1a0710;border:1px solid rgba(255,77,109,.6)}
+.mobhp{position:absolute;right:6%;bottom:172px;width:125px;height:6px;background:#1a0710;border:1px solid rgba(255,77,109,.6)}
 .mobhp i{display:block;height:100%;background:var(--bad);transition:width .2s}
 .dmg{position:absolute;font:20px "Russo One";color:#fff;text-shadow:0 0 8px var(--sys),0 2px 0 #000;pointer-events:none;animation:dmg .9s ease-out forwards;white-space:nowrap}
 .dmg.crit{color:var(--gold);font-size:24px;text-shadow:0 0 10px var(--gold),0 2px 0 #000}
@@ -353,8 +359,9 @@ function announce(events, srcEl) {
     if (e.type === 'level') { SFX.level(); overlay(`<div class="pillar"></div><p class="wt" style="justify-content:center">ПОВЫШЕНИЕ УРОВНЯ</p><div class="lvup">LEVEL UP</div>
         <p class="big" style="margin:16px 0">${num(e.level)}</p><p>Получено <b class="ok">3 очка</b> характеристик</p>
         <button class="cta" data-act="ovclose" data-go="hunter" style="width:100%">Распределить</button>`); }
-    if (e.type === 'rank') overlay(`<div class="pillar"></div><p class="wt" style="justify-content:center">НОВЫЙ РАНГ</p>${emblem(e.rank, 140)}
-        <p class="lvup" style="font-size:30px;margin-top:14px">РАНГ ${esc(e.rank)}</p><button class="cta" data-act="ovclose" style="width:100%">Принять</button>`);
+    if (e.type === 'rank') overlay(`<div class="pillar"></div><p class="wt" style="justify-content:center">НОВЫЙ РАНГ</p>${emblem(e.rank, 90)}
+        <div style="width:160px;margin:8px auto">${heroArt(false, skinFor(e.rank))}</div>
+        <p class="lvup" style="font-size:30px;margin-top:6px">РАНГ ${esc(e.rank)}</p><p>Облик: <b>${esc(skinFor(e.rank).name)}</b></p><button class="cta" data-act="ovclose" style="width:100%">Принять</button>`);
     if (e.type === 'bossDown') { SFX.boss(); overlay(`<div class="pillar" style="background:linear-gradient(90deg,transparent,rgba(255,180,60,.5),transparent)"></div><p class="wt" style="justify-content:center">БОСС НЕДЕЛИ</p>
         <div class="lvup" style="font-size:34px;text-shadow:0 0 20px #ffb020">ПОВЕРЖЕН</div><p>${esc(e.name)} пал от твоих реальных дел.</p>
         <p><i class="coin"></i> <b class="g">+300</b> и <b style="color:var(--c-legendary)">легендарный сундук</b></p><button class="cta gold" data-act="ovclose" style="width:100%">Забрать</button>`); }
@@ -375,12 +382,29 @@ function emblem(rank, size = 54) {
   const c = RC[rank] || RC.E;
   return `<div class="emb" style="--rc:${c};width:${size}px;height:${size}px;margin:0 auto"><svg viewBox="0 0 60 60"><path d="M30 2 55 16v28L30 58 5 44V16z" fill="rgba(5,12,26,.9)" stroke="${c}" stroke-width="2.5"/><path d="M30 9 49 20v20L30 51 11 40V20z" fill="none" stroke="${c}" stroke-opacity=".4"/></svg><b style="font-size:${Math.round(size * 0.45)}px">${esc(rank)}</b></div>`;
 }
-const HERO_IMG = 'img/hero-e.webp';
-let heroOk = true;
-function heroArt(dim) {
-  return heroOk ? `<img class="heroimg ${dim ? 'dim' : ''}" src="${HERO_IMG}" alt="Твой охотник" decoding="async">` : hunterSvg(dim);
+const SKINS = [
+  { id: 'e', ranks: ['E'], name: 'Новичок', need: 'E' },
+  { id: 'dc', ranks: ['D', 'C'], name: 'Тактик', need: 'D · ур. 10' },
+  { id: 'ba', ranks: ['B', 'A'], name: 'Тёмный рыцарь', need: 'B · ур. 35' },
+  { id: 's', ranks: ['S'], name: 'Монарх', need: 'S · ур. 80' },
+];
+const skinFor = rank => SKINS.find(k => k.ranks.includes(rank)) || SKINS[0];
+function heroArt(dim, skin) {
+  const k = skin || skinFor(L.rankFor(state.level));
+  return `<img class="heroimg ${dim ? 'dim' : ''}" src="img/hero-${k.id}.webp" data-fb="hero" alt="Твой охотник: ${esc(k.name)}" decoding="async">`;
 }
-document.addEventListener('error', e => { if (e.target?.classList?.contains('heroimg') && heroOk) { heroOk = false; render(); } }, true);
+function mobArt(id) {
+  return `<img class="mobimg" src="img/mob-${id}.webp" data-fb="mob" data-id="${id}" alt="${esc((MOBS[id] || MOBS.E).n)}" decoding="async">`;
+}
+// Нет картинки — откатываемся на базовый скин, затем на векторный рисунок.
+document.addEventListener('error', e => {
+  const el = e.target;
+  if (!el?.dataset?.fb) return;
+  if (el.dataset.fb === 'hero' && !el.src.endsWith('hero-e.webp')) { el.src = 'img/hero-e.webp'; return; }
+  const wrap = document.createElement('div');
+  wrap.innerHTML = el.dataset.fb === 'hero' ? hunterSvg(el.classList.contains('dim')) : mobSvg(el.dataset.id);
+  el.replaceWith(wrap.firstElementChild);
+}, true);
 function hunterSvg(dim) {
   const eye = dim ? '#6f84a8' : '#8fe3ff';
   return `<svg viewBox="0 0 200 260" role="img" aria-label="Охотник">
@@ -550,7 +574,7 @@ function viewGates(key, now) {
       <div class="ground"></div><div class="kc" id="kc">УБИТО: 0</div><div class="gn" style="color:${c}">${esc(MOBS[gate.id].n)}</div>
       <div class="fighter" id="fighter">${heroArt(false)}</div>
       <div class="mobhp"><i id="mobhp" style="width:100%"></i></div>
-      <div class="mob" id="mob">${mobSvg(gate.id)}</div>
+      <div class="mob" id="mob">${mobArt(gate.id)}</div>
     </div>
     <div class="row" style="justify-content:center;font:20px 'Russo One'" id="loot"><span class="g"><i class="coin"></i> ${fmt(loot.gold)}</span><span class="m"><i class="gem"></i> ${fmt(loot.mana)}</span></div>
     <p class="note" style="text-align:center;margin:2px 0 10px" id="lootinfo">${lootInfo(loot)}</p>
@@ -572,6 +596,8 @@ function viewArsenal() {
   const ps = L.SHOP.ps5;
   return `
   <section class="win"><p class="wt">СУНДУКИ</p>${state.chests.length ? `<div class="chests">${chests}</div>` : '<p class="note" style="margin:0">Сундук выдаётся за каждый пройденный ежедневный квест и за победу над боссом. Чем длиннее серия, тем выше шанс на редкий.</p>'}</section>
+  <section class="win"><p class="wt">ОБЛИКИ</p><div class="skins">${SKINS.map(k => { const rank = L.rankFor(state.level), have = SKINS.indexOf(k) <= SKINS.indexOf(skinFor(rank)); return `<div class="${have ? '' : 'off'} ${skinFor(rank) === k ? 'cur' : ''}">${heroArt(false, k)}<b>${esc(k.name)}</b><br><span class="note">${have ? (skinFor(rank) === k ? 'надет' : 'открыт') : 'ранг ' + esc(k.need)}</span></div>`; }).join('')}</div>
+    <p class="note" style="margin:8px 0 0">Облик меняется сам с рангом охотника. Следующий виден, но закрыт — тянись к нему.</p></section>
   <section class="win"><p class="wt">ТЕНЬ-АРМИЯ</p><div class="shadows">${sh}</div>
     <p class="note" style="margin:8px 0 0">Тени присоединяются за лучшую серию дней и навсегда ускоряют фарм.</p></section>
   <section class="win"><p class="wt">СНАРЯЖЕНИЕ</p>${gear}</section>
