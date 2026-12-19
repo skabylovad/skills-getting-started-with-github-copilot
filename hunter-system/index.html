@@ -10,8 +10,8 @@
 <style>
 :root{color-scheme:dark;--bg:#03050b;--ink:#e8f1ff;--dim:#8a9cc0;--sys:#3fa9ff;--sys2:#8fd8ff;--line:rgba(63,169,255,.35);--glow:0 0 14px rgba(63,169,255,.55);--gold:#ffcc4d;--mana:#a68bff;--bad:#ff4d6d;--ok:#46f0a6;--c-common:#9fb2d0;--c-rare:#3fa9ff;--c-epic:#b26bff;--c-legendary:#ffb020}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 50% at 50% -5%,rgba(40,110,220,.35),transparent 70%),radial-gradient(60% 40% at 100% 100%,rgba(120,60,220,.18),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),var(--bg)}
 h1,h2,h3,.disp{font-family:"Russo One",Inter,sans-serif;font-weight:400;margin:0;letter-spacing:.03em}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -23,7 +23,7 @@ button:disabled{opacity:.4;cursor:default}
 .cta{font:16px "Russo One";letter-spacing:.06em;background:linear-gradient(180deg,#2a8cff,#1257c4);border-color:var(--sys2);box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.3);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 .cta.gold{background:linear-gradient(180deg,#ffcc4d,#c98a00);color:#1a1000;border-color:#ffe39a;box-shadow:0 0 16px rgba(255,190,60,.55)}
 input,select,textarea{font-size:16px;background:#060c18;border:1px solid var(--line);border-radius:4px;padding:10px;min-height:44px}
-.wrap{max-width:720px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 24px}
+.wrap{max-width:720px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(100px + env(safe-area-inset-bottom))}
 .g{color:var(--gold)}.m{color:var(--mana)}.dim{color:var(--dim)}.bad{color:var(--bad)}.ok{color:var(--ok)}
 .hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:12px}
 .emb{width:54px;height:54px;position:relative;display:grid;place-items:center}
