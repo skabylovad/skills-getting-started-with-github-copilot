@@ -71,3 +71,92 @@ export function questsForDay(state, key) {
   if (state.penalty) qs.push({ ...PENALTY });
   return qs;
 }
+
+// ---- Квесты, опыт, серии ----
+
+const clone = s => structuredClone(s);
+
+function addXp(s, amount, events) {
+  const rankBefore = rankFor(s.level);
+  s.xp += amount;
+  while (s.xp >= xpToNext(s.level)) {
+    s.xp -= xpToNext(s.level);
+    s.level += 1;
+    s.points += 3;
+    events.push({ type: 'level', level: s.level });
+  }
+  if (s.xp < 0) s.xp = 0;
+  const rank = rankFor(s.level);
+  if (rank !== rankBefore) events.push({ type: 'rank', rank });
+}
+
+export function toggleQuest(state, key, questId, now, value) {
+  const s = clone(state);
+  const events = [];
+  const quest = questsForDay(s, key).find(q => q.id === questId)
+    || (questId === 'penalty' && state.days[key]?.done?.penalty ? PENALTY : null);
+  if (!quest) return { state, events };
+  const day = s.days[key] ||= { done: {}, cleared: false };
+  const prev = day.done[questId];
+
+  if (prev) {
+    s.xp = Math.max(0, s.xp - prev.xp);
+    s.gold = Math.max(0, s.gold - prev.gold);
+    s.mana = Math.max(0, s.mana - prev.mana);
+    s.stats[prev.stat] = Math.max(1, s.stats[prev.stat] - prev.gain);
+    if (prev.penalty) s.penalty = true;
+    delete day.done[questId];
+    if (day.cleared && day.clearGrant) {
+      s.xp = Math.max(0, s.xp - day.clearGrant.xp);
+      s.streak = day.clearGrant.streakBefore;
+      s.best = day.clearGrant.bestBefore;
+      day.cleared = false; delete day.clearGrant;
+    }
+    return { state: s, events: [{ type: 'undo', questId }] };
+  }
+
+  if (quest.target && !(Number(value) >= quest.target)) {
+    return { state, events: [{ type: 'short', questId, need: quest.target }] };
+  }
+  const gain = quest.raid ? 3 : 1;
+  const grant = { xp: quest.xp, gold: Math.round(quest.xp / 2), mana: quest.raid ? 2 : 0, stat: quest.stat, gain };
+  if (questId === 'penalty') { grant.penalty = true; s.penalty = false; }
+  if (value !== undefined) grant.value = Number(value);
+  day.done[questId] = grant;
+  s.gold += grant.gold; s.mana += grant.mana;
+  s.stats[quest.stat] += gain;
+  s.lastTrained[quest.stat] = key;
+  events.push({ type: 'xp', questId, xp: grant.xp, stat: quest.stat });
+  addXp(s, grant.xp, events);
+
+  const required = questsForDay(s, key).filter(q => !q.optional);
+  if (!day.cleared && required.every(q => day.done[q.id])) {
+    const dayXp = Object.values(day.done).reduce((a, g) => a + g.xp, 0);
+    const bonus = Math.round(dayXp / 2);
+    day.cleared = true;
+    day.clearGrant = { xp: bonus, streakBefore: s.streak, bestBefore: s.best };
+    s.streak += 1; s.best = Math.max(s.best, s.streak);
+    events.push({ type: 'clear', bonus, streak: s.streak });
+    addXp(s, bonus, events);
+  }
+  return { state: s, events };
+}
+
+export function rollover(state, now) {
+  const today = dayKey(now);
+  if (state.lastDay >= today) return { state, events: [] };
+  const s = clone(state);
+  let missed = 0;
+  for (let k = s.lastDay; k < today; k = nextKey(k)) {
+    if (!s.days[k]?.cleared) missed += 1;
+  }
+  const events = [];
+  if (missed > 0) {
+    if (s.streak > 0) events.push({ type: 'streakLost', was: s.streak });
+    s.streak = 0;
+    s.penalty = true;
+    events.push({ type: 'missed', count: missed });
+  }
+  s.lastDay = today;
+  return { state: s, events };
+}
