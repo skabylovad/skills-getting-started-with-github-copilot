@@ -160,3 +160,80 @@ export function rollover(state, now) {
   s.lastDay = today;
   return { state: s, events };
 }
+
+// ---- Idle-фарм, сила, снаряжение ----
+
+export const GATES = [
+  { id: 'E', name: 'Врата E: Заброшенный тоннель', req: 10, gold: 20, mana: 1 },
+  { id: 'D', name: 'Врата D: Затопленные склады', req: 40, gold: 60, mana: 3 },
+  { id: 'C', name: 'Врата C: Каменный лабиринт', req: 100, gold: 150, mana: 8 },
+  { id: 'B', name: 'Врата B: Ледяная крепость', req: 220, gold: 350, mana: 18 },
+  { id: 'A', name: 'Врата A: Пепельный город', req: 450, gold: 800, mana: 40 },
+  { id: 'S', name: 'Врата S: Красный разлом', req: 900, gold: 1800, mana: 90 },
+];
+export const GEAR_NAMES = { weapon: 'Оружие', armor: 'Броня', acc: 'Амулет' };
+const OFFLINE_CAP_H = 12;
+
+export function coolMult(state, stat, key) {
+  const idle = daysBetween(state.lastTrained[stat], key);
+  if (idle < 3) return 1;
+  return Math.max(0.5, Math.round((1 - 0.1 * (idle - 2)) * 100) / 100);
+}
+
+export function effectiveStat(state, stat, key) {
+  return Math.round(state.stats[stat] * coolMult(state, stat, key) * 100) / 100;
+}
+
+export function gearPower(state) {
+  return (state.gear.weapon + state.gear.armor + state.gear.acc) * 5;
+}
+
+export function power(state, key) {
+  const e = k => effectiveStat(state, k, key);
+  const alloc = STATS.reduce((a, k) => a + state.alloc[k], 0);
+  return Math.round((e('str') + e('end') + e('bjj') + 0.5 * (e('int') + e('eng')) + alloc + gearPower(state)) * 10) / 10;
+}
+
+export function gateRate(state, gate, key) {
+  const p = power(state, key);
+  return p >= gate.req ? Math.min(p / gate.req, 1.5) : 0.25;
+}
+
+export function pendingLoot(state, now) {
+  const gate = GATES.find(g => g.id === state.gate) || GATES[0];
+  const hours = Math.min(Math.max((now.getTime() - state.lastCollect) / 3.6e6, 0), OFFLINE_CAP_H);
+  const rate = gateRate(state, gate, dayKey(now));
+  return { gold: Math.floor(gate.gold * hours * rate), mana: Math.floor(gate.mana * hours * rate), hours, rate };
+}
+
+export function collect(state, now) {
+  const loot = pendingLoot(state, now);
+  const s = clone(state);
+  s.gold += loot.gold; s.mana += loot.mana;
+  s.lastCollect = Math.max(now.getTime(), state.lastCollect);
+  return { state: s, loot };
+}
+
+export function setGate(state, id, now) {
+  if (!GATES.some(g => g.id === id)) return { state, ok: false };
+  const { state: s } = collect(state, now);
+  s.gate = id;
+  return { state: s, ok: true };
+}
+
+export const gearCost = lvl => ({ gold: 50 * 2 ** lvl, mana: 5 * 2 ** lvl });
+
+export function upgradeGear(state, slot) {
+  const cost = gearCost(state.gear[slot]);
+  if (!(slot in state.gear) || state.gold < cost.gold || state.mana < cost.mana) return { state, ok: false };
+  const s = clone(state);
+  s.gold -= cost.gold; s.mana -= cost.mana; s.gear[slot] += 1;
+  return { state: s, ok: true };
+}
+
+export function allocate(state, stat) {
+  if (state.points < 1 || !STATS.includes(stat)) return { state, ok: false };
+  const s = clone(state);
+  s.points -= 1; s.alloc[stat] += 1;
+  return { state: s, ok: true };
+}
