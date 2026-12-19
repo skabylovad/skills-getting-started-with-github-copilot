@@ -378,6 +378,7 @@ const SKINS = [
   { id: 'ba', ranks: ['B', 'A'], name: 'Тёмный рыцарь', need: 'B · ур. 35' },
   { id: 's', ranks: ['S'], name: 'Монарх', need: 'S · ур. 80' },
 ];
+const POSED = ['e']; // облики, для которых нарисованы позы удара
 const skinFor = rank => SKINS.find(k => k.ranks.includes(rank)) || SKINS[0];
 function heroArt(dim, skin) {
   const k = skin || skinFor(L.rankFor(state.level));
@@ -647,6 +648,7 @@ function startBattle(key) {
   const k = skinFor(L.rankFor(state.level));
   battle = createArena(cv, {
     heroSrc: `img/hero-${k.id}.webp`, heroFallback: svgUrl(hunterSvg(false)),
+    poses: POSED.includes(k.id) ? { windup: `img/pose-${k.id}-windup.webp`, strike: `img/pose-${k.id}-strike.webp`, hurt: `img/pose-${k.id}-hurt.webp` } : null,
     mobSrc: `img/mob-${gate.id}.webp`, mobFallback: svgUrl(mobSvg(gate.id)),
     color: RC[gate.id], name: MOBS[gate.id].n, power: p, req: gate.req, fast: p >= gate.req,
     seed: gate.id.charCodeAt(0), reduce, sound: kind => FIGHT_SFX[kind]?.(),

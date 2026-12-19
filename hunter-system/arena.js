@@ -8,6 +8,7 @@ const easeOut = t => 1 - (1 - t) * (1 - t);
 const easeIn = t => t * t;
 
 function loadImage(src, fallback) {
+  if (!src) return Promise.resolve(null);
   return new Promise(res => {
     const im = new Image();
     im.onload = () => res(im);
@@ -110,6 +111,7 @@ export function createArena(canvas, opts) {
   const color = opts.color || '#3fa9ff';
   let alive = true, raf = 0, W = 0, H = 0, dpr = 1, ground = 0;
   let heroImg = null, mobImg = null;
+  const poseImg = {}; // windup / strike / hurt: отдельные кадры героя, если есть
   const S = {};
   let points = []; // точки монстра для распада
   let bg = null;
@@ -135,6 +137,16 @@ export function createArena(canvas, opts) {
       S.hero = makeSprite(heroImg, w, h, dpr, 'rgba(63,169,255,.65)');
       S.heroW = tinted(S.hero, '#ffffff');
       S.heroG = tinted(S.hero, '#5fc8ff');
+      // Позы нарисованы в одном масштабе: замах (самый высокий) ≈ 97% роста героя.
+      const ref = poseImg.windup ? poseImg.windup.naturalHeight : 0;
+      S.pose = {};
+      for (const [k, im] of Object.entries(poseImg)) {
+        if (!im || !ref) continue;
+        const ph = h * 0.97 * im.naturalHeight / ref, pw = ph * im.naturalWidth / im.naturalHeight;
+        const sp = makeSprite(im, pw, ph, dpr, 'rgba(63,169,255,.65)');
+        sp.g = tinted(sp, '#5fc8ff');
+        S.pose[k] = sp;
+      }
     }
     if (mobImg) {
       let w = Math.min(W * 0.42, 170), h = w * mobImg.naturalHeight / mobImg.naturalWidth;
@@ -261,7 +273,7 @@ export function createArena(canvas, opts) {
         hero.x = lerp(hero.from, target, k);
         hero.y = hero.special ? -Math.sin(k * Math.PI) * 60 : 0;
         hero.lean = lerp(hero.lean, 0.16, dt * 14);
-        if (Math.random() < 0.9) hero.ghosts.push({ x: hero.x, y: hero.y, lean: hero.lean, a: 0.5 });
+        if (Math.random() < 0.9) hero.ghosts.push({ x: hero.x, y: hero.y, lean: hero.lean, a: 0.5, sp: heroFrame() });
         if (hero.tm <= 0) { hero.st = 'wind'; hero.tm = hero.special ? 0.14 : 0.07; hero.x = target; }
         break;
       }
@@ -269,6 +281,7 @@ export function createArena(canvas, opts) {
         hero.lean = lerp(hero.lean, -0.13, dt * 20);
         hero.y = hero.special ? lerp(hero.y, -70, dt * 10) : 0;
         if (hero.tm <= 0) {
+          if (S.pose?.windup) hero.ghosts.push({ x: hero.x - 8, y: hero.y, lean: 0, a: 0.9, sp: S.pose.windup });
           hero.st = 'strike'; hero.tm = 0.13;
           const hy = ground - (S.mob ? (S.mob.h - S.mob.pad * 2) * 0.55 : 60);
           if (hero.special) {
@@ -301,7 +314,7 @@ export function createArena(canvas, opts) {
         const k = easeOut(1 - hero.tm / 0.3);
         hero.x = lerp(hero.from, hero.x0 - 26, Math.sin(k * Math.PI));
         hero.lean = -0.12 * Math.sin(k * Math.PI);
-        hero.ghosts.push({ x: hero.x, y: 0, lean: hero.lean, a: 0.4 });
+        hero.ghosts.push({ x: hero.x, y: 0, lean: hero.lean, a: 0.4, sp: heroFrame() });
         if (hero.tm <= 0) { hero.st = 'idle'; hero.x = hero.x0; hero.tm = 0.4; }
         break;
       }
@@ -309,6 +322,15 @@ export function createArena(canvas, opts) {
     hero.block = Math.max(0, hero.block - dt * 2.5);
     for (const g of hero.ghosts) g.a -= dt * 2.2;
     hero.ghosts = hero.ghosts.filter(g => g.a > 0).slice(-8);
+  }
+
+  // Какой кадр героя показывать сейчас.
+  function heroFrame() {
+    const P = S.pose || {};
+    if ((hero.st === 'dodge' || hero.block > 0.35) && P.hurt) return P.hurt;
+    if (hero.st === 'wind' && P.windup) return P.windup;
+    if ((hero.st === 'strike' || (hero.st === 'back' && hero.tm > 0.17)) && P.strike) return P.strike;
+    return S.hero;
   }
 
   // ---------- логика монстра ----------
@@ -466,11 +488,13 @@ export function createArena(canvas, opts) {
     if (S.hero) {
       shadow(hero.x, (S.hero.w - S.hero.pad * 2) * 0.55, 0.5 - Math.min(0.3, -hero.y / 200));
       ctx.globalCompositeOperation = 'lighter';
-      for (const g of hero.ghosts) drawWarp(ctx, S.hero, g.x, ground + g.y, { src: S.heroG, alpha: g.a * 0.5, lean: g.lean, t: T });
+      for (const g of hero.ghosts) { const sp = g.sp || S.hero; drawWarp(ctx, sp, g.x, ground + g.y, { src: sp === S.hero ? S.heroG : sp.g, alpha: g.a * 0.5, lean: g.lean, t: T }); }
       ctx.globalCompositeOperation = 'source-over';
-      const o = { t: T, breath: 0.012 + 0.012 * Math.sin(T * 2.2), sway: hero.st === 'idle' ? 1 : 2.4, lean: hero.lean };
-      drawWarp(ctx, S.hero, hero.x, ground + hero.y, o);
-      if (hero.block > 0) drawWarp(ctx, S.hero, hero.x, ground + hero.y, { ...o, src: S.heroG, alpha: hero.block * 0.5 });
+      const sp = heroFrame(), posed = sp !== S.hero;
+      // у позы наклон уже нарисован — деформация только слегка его усиливает
+      const o = { t: T, breath: posed ? 0.006 : 0.012 + 0.012 * Math.sin(T * 2.2), sway: posed ? 1.2 : hero.st === 'idle' ? 1 : 2.4, lean: hero.lean * (posed ? 0.3 : 1) };
+      drawWarp(ctx, sp, hero.x, ground + hero.y, o);
+      if (hero.block > 0) drawWarp(ctx, sp, hero.x, ground + hero.y, { ...o, src: posed ? sp.g : S.heroG, alpha: hero.block * 0.5 });
     }
 
     // разрезы
@@ -560,9 +584,11 @@ export function createArena(canvas, opts) {
   canvas.addEventListener('pointerdown', onTap);
   const ro = new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== W) { layout(); if (opts.reduce) draw(); } });
 
-  Promise.all([loadImage(opts.heroSrc, opts.heroFallback), loadImage(opts.mobSrc, opts.mobFallback)]).then(([h, m]) => {
+  const P = opts.poses || {};
+  Promise.all([loadImage(opts.heroSrc, opts.heroFallback), loadImage(opts.mobSrc, opts.mobFallback), loadImage(P.windup), loadImage(P.strike), loadImage(P.hurt)]).then(([h, m, pw, ps, phu]) => {
     if (!alive) return;
     heroImg = h; mobImg = m;
+    if (pw) Object.assign(poseImg, { windup: pw, strike: ps, hurt: phu });
     layout();
     ro.observe(canvas);
     if (opts.reduce) { draw(); return; }
