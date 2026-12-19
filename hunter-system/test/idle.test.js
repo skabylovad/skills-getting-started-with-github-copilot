@@ -30,8 +30,8 @@ test('power formula', () => {
   assert.equal(L.power(s, '2026-12-21'), 14);
 });
 
-test('offline cap 12h and backwards clock', () => {
-  const s = L.newState(T0); s.stats.str = 20; // power well above E req 10
+test('offline hunt limited by energy and backwards clock', () => {
+  const s = L.newState(T0); s.stats.str = 20; s.energy = 12;
   const p = L.pendingLoot(s, new Date(T0.getTime() + 24 * H));
   assert.equal(p.hours, 12);
   const back = L.pendingLoot(s, new Date(T0.getTime() - H));
@@ -39,13 +39,13 @@ test('offline cap 12h and backwards clock', () => {
 });
 
 test('under-powered gate farms at 25%', () => {
-  const s = L.newState(T0); s.gate = 'D'; // power 4 < 40
+  const s = L.newState(T0); s.gate = 'D'; s.energy = 24; // power 4 < 40
   const p = L.pendingLoot(s, new Date(T0.getTime() + 4 * H));
   assert.equal(p.gold, Math.floor(60 * 4 * 0.25));
 });
 
 test('rate capped at 1.5x', () => {
-  const s = L.newState(T0); s.stats.str = 100;
+  const s = L.newState(T0); s.stats.str = 100; s.energy = 24;
   const p = L.pendingLoot(s, new Date(T0.getTime() + 2 * H));
   assert.equal(p.gold, Math.floor(20 * 2 * 1.5));
 });
@@ -56,7 +56,7 @@ test('fresh hunter farms E gate at full rate', () => {
 });
 
 test('collect adds loot and resets timer', () => {
-  const s = L.newState(T0); // power 4 = E req → rate 1
+  const s = L.newState(T0); s.energy = 24; // power 4 = E req → rate 1
   const t = new Date(T0.getTime() + 3 * H);
   const r = L.collect(s, t);
   assert.equal(r.state.gold, 60); assert.equal(r.state.mana, 3);
@@ -84,7 +84,7 @@ test('allocate spends a point', () => {
 });
 
 test('setGate switches gate and collects first', () => {
-  const s = L.newState(T0);
-  const r = L.setGate(s, 'D', new Date(T0.getTime() + H));
-  assert.equal(r.state.gate, 'D'); assert.equal(r.state.gold, 20);
+  const s = L.newState(T0); s.energy = 24; s.gate = 'D';
+  const r = L.setGate(s, 'E', new Date(T0.getTime() + H));
+  assert.equal(r.state.gate, 'E'); assert.equal(r.state.gold, Math.floor(60 * 0.25));
 });

@@ -17,9 +17,9 @@ function finishEnglish(st, key) {
   return st;
 }
 
-test('new state is v3 with study and study quests', () => {
+test('new state is v4 with study and study quests', () => {
   const s = L.newState(MON);
-  assert.equal(s.v, 3);
+  assert.equal(s.v, 4);
   assert.ok(S.validStudy(s.study));
   const qs = L.questsForDay(s, MONK);
   const eng = qs.find(q => q.id === 'eng'), fin = qs.find(q => q.id === 'fin');
@@ -62,12 +62,12 @@ test('a won Sunday test adds 40 bonus XP to the English quest', () => {
   assert.ok(r.events.some(e => e.type === 'testWin' && e.score === 100));
 });
 
-test('v2 save migrates to v3 with fresh study and study quests', () => {
+test('v2 save migrates to v4 with fresh study and study quests', () => {
   const v2 = L.newState(MON);
   delete v2.study; v2.v = 2;
   v2.templates = v2.templates.map(t => (t.id === 'eng' ? { id: 'eng', title: 'English 15 мин / 10 слов', stat: 'eng', xp: 30 } : t.id === 'fin' ? { id: 'fin', title: 'Фин. анализ 15 мин', stat: 'int', xp: 30 } : t));
   const s = L.importState(JSON.stringify(v2));
-  assert.equal(s.v, 3);
+  assert.equal(s.v, 4);
   assert.ok(S.validStudy(s.study));
   assert.equal(s.templates.find(t => t.id === 'eng').study, 'en');
   assert.equal(s.templates.find(t => t.id === 'fin').title, 'Фин. анализ: урок дня');

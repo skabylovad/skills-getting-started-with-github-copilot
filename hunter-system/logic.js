@@ -76,7 +76,7 @@ export function newState(now) {
   const key = dayKey(now);
   const each = v => Object.fromEntries(STATS.map(k => [k, v]));
   return {
-    v: 3, rev: 0, level: 1, xp: 0, totalXp: 0, gold: 0, mana: 0, points: 0,
+    v: 4, rev: 0, energy: 0, level: 1, xp: 0, totalXp: 0, gold: 0, mana: 0, points: 0,
     stats: each(1), alloc: each(0), lastTrained: each(key),
     streak: 0, best: 0,
     templates: DEFAULT_TEMPLATES.map(t => ({ ...t })),
@@ -150,6 +150,7 @@ export function toggleQuest(state, key, questId, now, value) {
   if (prev) {
     addXp(s, -prev.xp, []);
     if (prev.record) { addXp(s, -prev.record.xp, []); s.stats.end = Math.max(1, s.stats.end - 1); }
+    s.energy = (s.energy || 0) - (prev.energy || 0);
     if (prev.prevWeights) s.weights = prev.prevWeights;
     if (prev.prevRewards) s.rewards = prev.prevRewards;
     if (prev.prevWaist) s.waist = prev.prevWaist;
@@ -206,6 +207,9 @@ export function toggleQuest(state, key, questId, now, value) {
     s.workouts[key].done = true;
   }
   const grant = { xp, gold: Math.round(quest.xp / 2), mana: quest.raid ? 2 : 0, stat: quest.stat, gain };
+  const en0 = s.energy || 0;
+  s.energy = Math.min(ENERGY_CAP, en0 + energyFor(quest.xp));
+  grant.energy = s.energy - en0;
   if (quest.workout) grant.workout = true;
   if (questId === 'penalty') { grant.penalty = true; s.penalty = false; }
   if (quest.raid) { grant.raid = true; s.counts.raids += 1; }
@@ -214,7 +218,7 @@ export function toggleQuest(state, key, questId, now, value) {
   s.gold += grant.gold; s.mana += grant.mana;
   s.stats[quest.stat] += gain;
   s.lastTrained[quest.stat] = key;
-  events.push({ type: 'xp', questId, xp: grant.xp, stat: quest.stat });
+  events.push({ type: 'xp', questId, xp: grant.xp, stat: quest.stat, energy: grant.energy });
   if (testWin) events.push({ type: 'testWin', score: ST.testResult(s.study, key).score });
   if (prs.length) events.push({ type: 'pr', ex: prs.map(id => TR.EXERCISES[id].name) });
   addXp(s, grant.xp, events);
@@ -275,6 +279,10 @@ export function rollover(state, now) {
     s.streak = 0;
     s.penalty = true;
     events.push({ type: 'missed', count: missed });
+  }
+  if (missed >= 2) {
+    const slot = Object.keys(s.gear).sort((a, b) => s.gear[b] - s.gear[a])[0];
+    if (s.gear[slot] > 0) { s.gear[slot] -= 1; events.push({ type: 'breach', slot, level: s.gear[slot] }); }
   }
   s.lastDay = today;
   adaptSteps(s, today, events);
@@ -369,7 +377,32 @@ export const GATES = [
   { id: 'S', name: 'Врата S: Красный разлом', req: 900, gold: 1800, mana: 90 },
 ];
 export const GEAR_NAMES = { weapon: 'Оружие', armor: 'Броня', acc: 'Амулет' };
-const OFFLINE_CAP_H = 12;
+export const ENERGY_CAP = 24;
+export const energyFor = xp => Math.round(xp / 15 * 2) / 2;
+
+// Вехи: Врата открываются реальными результатами.
+const REQ_NAMES = { kg: ['Сбросить', 'кг'], words: ['Выучить слов', ''], grammar: ['Уроков грамматики', ''], fin: ['Уроков финансов', ''], workouts: ['Тренировок', ''], tests: ['Выигранных мини-тестов', ''], cases: ['Кейсов недели', ''], raids: ['Рейдов БЖЖ', ''] };
+export const GATE_REQS = {
+  D: { kg: 3, words: 30, fin: 5, workouts: 6 },
+  C: { kg: 8, words: 100, grammar: 12, fin: 13, workouts: 20 },
+  B: { kg: 15, words: 250, grammar: 24, fin: 25, tests: 4, workouts: 40 },
+  A: { kg: 22, words: 500, cases: 8, workouts: 70, raids: 30 },
+  S: { kg: 30, words: 900, tests: 12, workouts: 100, raids: 60 },
+};
+export function milestones(s) {
+  const kg = s.weights?.length ? Math.max(...s.weights.map(w => w.kg)) - s.weights[s.weights.length - 1].kg : 0;
+  const pr = ST.progress(s.study);
+  return {
+    kg: Math.round(kg * 10) / 10, words: pr.mature, grammar: pr.grammarDone, fin: pr.finDone,
+    workouts: Object.values(s.workouts || {}).filter(w => w.done).length,
+    tests: pr.tests.filter(t => t.win).length, cases: s.study.fin.cases || 0, raids: s.counts?.raids || 0,
+  };
+}
+export function gateReqs(s, id) {
+  const m = milestones(s);
+  return Object.entries(GATE_REQS[id] || {}).map(([k, need]) => ({ id: k, name: REQ_NAMES[k][0], unit: REQ_NAMES[k][1], need, have: m[k], ok: m[k] >= need }));
+}
+export const gateUnlocked = (s, id) => gateReqs(s, id).every(r => r.ok);
 
 export function coolMult(state, stat, key) {
   const idle = daysBetween(state.lastTrained[stat], key);
@@ -398,7 +431,7 @@ export function gateRate(state, gate, key) {
 
 export function pendingLoot(state, now) {
   const gate = GATES.find(g => g.id === state.gate) || GATES[0];
-  const hours = Math.min(Math.max((now.getTime() - state.lastCollect) / 3.6e6, 0), OFFLINE_CAP_H);
+  const hours = Math.min(Math.max((now.getTime() - state.lastCollect) / 3.6e6, 0), Math.max(0, state.energy || 0));
   const rate = gateRate(state, gate, dayKey(now));
   const mult = 1 + 0.1 * shadows(state).length;
   return { gold: Math.floor(gate.gold * hours * rate * mult), mana: Math.floor(gate.mana * hours * rate * mult), hours, rate: rate * mult, kills: Math.floor(hours * rate * 8) };
@@ -408,12 +441,13 @@ export function collect(state, now) {
   const loot = pendingLoot(state, now);
   const s = clone(state);
   s.gold += loot.gold; s.mana += loot.mana;
+  s.energy = (s.energy || 0) - loot.hours;
   s.lastCollect = Math.max(now.getTime(), state.lastCollect);
   return { state: s, loot };
 }
 
 export function setGate(state, id, now) {
-  if (!GATES.some(g => g.id === id)) return { state, ok: false };
+  if (!GATES.some(g => g.id === id) || (id !== state.gate && !gateUnlocked(state, id))) return { state, ok: false };
   const { state: s } = collect(state, now);
   s.gate = id;
   return { state: s, ok: true };
@@ -479,6 +513,7 @@ function valid(o) {
   if ('waist' in o && (!Array.isArray(o.waist) || !o.waist.every(w => isObj(w) && typeof w.key === 'string' && isNum(w.cm)))) return false;
   if ('goalKg' in o && o.goalKg !== null && !isNum(o.goalKg)) return false;
   if ('study' in o && !ST.validStudy(o.study)) return false;
+  if ('energy' in o && !isNum(o.energy)) return false;
   for (const k of ['counts', 'shop']) if (k in o && (!isObj(o[k]) || !Object.values(o[k]).every(isNum))) return false;
   if ('chests' in o && (!Array.isArray(o.chests) || !o.chests.every(c => isObj(c) && typeof c.id === 'string' && ['common', 'rare', 'epic', 'legendary'].includes(c.rarity)))) return false;
   if (o.boss != null && (!isObj(o.boss) || !isNum(o.boss.hp) || !isNum(o.boss.maxHp) || typeof o.boss.name !== 'string' || typeof o.boss.week !== 'string')) return false;
@@ -518,6 +553,7 @@ export function migrate(s) {
     s.study ||= ST.newStudy();
     s.v = 3;
   }
+  if (s.v < 4) { s.energy = isNum(s.energy) ? s.energy : 0; s.v = 4; }
   return s;
 }
 

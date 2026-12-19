@@ -278,6 +278,8 @@ export function saveCase(st, key, values, note, company = '') {
   day.vals = Object.fromEntries(CASE_METRICS.map(m => [m.id, String(values?.[m.id] ?? '').trim()]));
   day.note = String(note || '').slice(0, 2000);
   day.company = String(company || '').slice(0, 80);
+  const done = caseDone(day);
+  if (done !== !!day.counted) { s.fin.cases = Math.max(0, (s.fin.cases || 0) + (done ? 1 : -1)); day.counted = done; }
   return s;
 }
 

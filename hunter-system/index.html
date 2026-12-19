@@ -181,7 +181,13 @@ input,select,textarea{font-size:16px;background:#0e0520;border:1px solid var(--l
 .gate{position:relative;height:150px;margin-bottom:12px;background:#1a0b2e center/cover;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:inset 0 0 0 1px rgba(216,187,255,.3)}
 .gate::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,3,15,.92) 0%,rgba(7,3,15,.5) 55%,rgba(7,3,15,.05))}
 .gate.cur{box-shadow:inset 0 0 0 2px var(--mag),inset 0 0 30px rgba(224,92,255,.35)}
-.gate.lock{filter:grayscale(.8) brightness(.75)}
+.gate.lock{height:auto;min-height:150px}.gate.lock::before{content:"";position:absolute;inset:0;background:inherit;filter:grayscale(.85) brightness(.6)}
+.gate.lock .in{position:relative}
+.reqs{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px}.reqs span{font-size:12px;padding:2px 7px;border:1px solid rgba(216,187,255,.3);background:rgba(7,3,15,.7);white-space:nowrap}
+.reqs .ok{color:var(--done);border-color:rgba(70,240,166,.5)}
+.ebar{height:10px;background:rgba(216,187,255,.12);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);margin:4px 0 2px}.ebar i{display:block;height:100%;background:linear-gradient(90deg,#46f0a6,#e05cff)}
+.rest{min-height:200px;margin:-4px -4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#07030f;text-align:center;padding:14px 12px}.rest .hz{height:110px;opacity:.55;filter:grayscale(.5)}.rest .hz img{height:100%;width:auto;display:block}
+.rest b{font:20px "Russo One";letter-spacing:.12em;color:#d8bbff}
 .gate .in{position:absolute;inset:0;z-index:1;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
 .rk{width:40px;height:40px;margin:2px;display:grid;place-items:center;font:20px "Russo One";border:2px solid var(--rc);color:var(--rc);transform:rotate(45deg);box-shadow:0 0 12px var(--rc),inset 0 0 10px var(--rc)}
 .rk span{transform:rotate(-45deg)}
@@ -498,7 +504,7 @@ function closeOverlay() { queue.shift(); showNext(); }
 
 function announce(events, srcEl) {
   for (const e of events) {
-    if (e.type === 'xp') { toast('Задание выполнено', `+${e.xp} XP · ${L.STAT_NAMES[e.stat]} ↑`); SFX.quest(); sparks(srcEl, '#e05cff'); fly(srcEl, '.xpbar'); }
+    if (e.type === 'xp') { toast('Задание выполнено', `+${e.xp} XP · ${L.STAT_NAMES[e.stat]} ↑${e.energy > 0 ? ` · +${hrs(e.energy)} энергии` : ''}`); SFX.quest(); sparks(srcEl, '#e05cff'); fly(srcEl, '.xpbar'); }
     if (e.type === 'hit') bossChunk(e);
     if (e.type === 'undo') SFX.undo();
     if (e.type === 'clear') { SFX.chest(); overlay(`<div class="pillar" style="background:linear-gradient(90deg,transparent,rgba(70,240,166,.45),transparent)"></div><p class="wt" style="justify-content:center">ЕЖЕДНЕВНЫЙ КВЕСТ</p><div class="lvup" style="font-size:38px">ПРОЙДЕН</div>
@@ -524,6 +530,7 @@ function announce(events, srcEl) {
     if (e.type === 'streakLost') toast('Серия прервана', `Была ${num(e.was)} дн. Начни новую сегодня.`);
     if (e.type === 'bossEscaped') toast('Босс ушёл', `${e.name} не был побеждён. Появился новый.`);
     if (e.type === 'short') toast('Недостаточно', e.need ? `Нужно не меньше ${fmt(e.need)}.` : e.questId === 'workout' ? 'Запиши хотя бы один подход в каждом упражнении.' : isStudyQ(e.questId) ? 'Сначала пройди сессию во вкладке «Учёба».' : 'Введи корректное значение.');
+    if (e.type === 'breach') toast('Прорыв из Врат', `Тебя не было 2+ дня. ${L.GEAR_NAMES[e.slot]} теперь ур. ${num(e.level)}.`);
     if (e.type === 'testWin') { toast('Мини-тест: босс повержен', `${num(e.score)}% · +40 XP`); SFX.boss(); }
   }
 }
@@ -678,11 +685,11 @@ function viewHunter(key, now) {
   const fill = pm.total ? pm.done / pm.total : 0;
   const chestReady = state.chests.length > 0;
   const parts = reduce ? '' : Array.from({ length: 12 }, (_, i) => `<i class="pt" style="left:${(i * 37) % 100}%;animation-duration:${4 + (i % 5)}s;animation-delay:${-i * 0.7}s"></i>`).join('');
-  const nextGate = L.GATES.find(g => g.req > p);
+  const ng = nextLockedGate(), miss = ng?.reqs.find(r => !r.ok);
   const ns = L.nextShadow(state);
   const goals = [
     ns && { i: '☾', t: `${ns.name}: серия ${ns.days} дн.`, d: `Лучшая серия ${num(state.best)}. Осталось ${ns.days - state.best} дн.`, f: state.best / ns.days },
-    nextGate && { i: nextGate.id, t: `Врата ${nextGate.id}: сила ${nextGate.req}`, d: `Сейчас ${fmt(p)}. Не хватает ${fmt(nextGate.req - p)}.`, f: p / nextGate.req },
+    ng && { i: ng.g.id, t: `Врата ${ng.g.id}: вехи ${ng.reqs.filter(r => r.ok).length}/${ng.reqs.length}`, d: miss ? `Дальше: ${reqText(miss)}` : '', f: ng.f },
     { i: '↑', t: `Уровень ${state.level + 1}`, d: `Ещё ${fmt(L.xpToNext(state.level) - state.xp)} XP`, f: state.xp / L.xpToNext(state.level) },
   ].filter(Boolean);
   const stats = L.STATS.map(k => {
@@ -782,28 +789,43 @@ function viewQuests(key) {
   ${bossBlock(key)}
   <p class="note">[СИСТЕМА] Отмечай только то, что сделал на самом деле. Обманывая Систему, обманываешь себя.</p>`;
 }
-const lootInfo = l => `Скорость ×${l.rate.toFixed(2)} · накоплено ${l.hours.toFixed(1)} из 12 ч`;
+const energyLeft = l => Math.max(0, (state.energy || 0) - l.hours);
+const hrs = h => `${(Math.round(h * 10) / 10).toString().replace('.', ',')} ч`;
+const lootInfo = l => `Скорость ×${l.rate.toFixed(2)} · накоплено за ${hrs(l.hours)}`;
+const reqText = r => r.id === 'kg' ? `−${fmt(Math.min(r.have, r.need))}/${fmt(r.need)} кг` : `${r.name}: ${fmt(Math.min(r.have, r.need))}/${fmt(r.need)}`;
+function nextLockedGate() {
+  const g = L.GATES.find(x => !L.gateUnlocked(state, x.id));
+  if (!g) return null;
+  const reqs = L.gateReqs(state, g.id);
+  return { g, reqs, f: reqs.reduce((a, r) => a + Math.min(1, r.have / r.need), 0) / reqs.length };
+}
 function viewGates(key, now) {
   const gate = L.GATES.find(g => g.id === state.gate) || L.GATES[0];
   const loot = L.pendingLoot(state, now);
   const p = L.power(state, key);
+  const left = energyLeft(loot), resting = left <= 0;
   const list = L.GATES.map(g => {
-    const lock = p < g.req, here = g.id === state.gate;
-    const rate = L.gateRate(state, g, key);
+    const here = g.id === state.gate, lock = !here && !L.gateUnlocked(state, g.id);
+    const weak = p < g.req, rate = L.gateRate(state, g, key);
+    const reqs = lock ? L.gateReqs(state, g.id) : [];
     return `<div class="gate ${here ? 'cur' : ''} ${lock ? 'lock' : ''}" style="background-image:url(${U.gateArt(g.id)})"><div class="in">
       <div class="rk" style="--rc:${RC[g.id]}"><span>${g.id}</span></div>
-      <div class="gr"><div><h3>${esc(g.name.split(': ')[1])}</h3><div class="note">${lock ? `<span class="need">Закрыто · не хватает ${fmt(g.req - p)}</span><br>Нужна сила ${g.req}` : `<i class="coin"></i> ${fmt(g.gold * rate)}/ч · <i class="gem"></i> ${fmt(g.mana * rate)}/ч`}</div></div>
-        ${here ? '<span class="here">ЗДЕСЬ</span>' : `<button data-act="gate" data-id="${g.id}">${lock ? 'РИСК' : 'ВОЙТИ'}</button>`}</div></div></div>`;
+      <div class="gr"><div><h3>${esc(g.name.split(': ')[1])}</h3><div class="note">${lock ? `<span class="need">Закрыто · вехи ${reqs.filter(r => r.ok).length}/${reqs.length}</span>` : `<i class="coin"></i> ${fmt(g.gold * rate)}/ч · <i class="gem"></i> ${fmt(g.mana * rate)}/ч${weak ? `<br><span class="need">Сила ${fmt(p)} из ${g.req} — фарм 25%</span>` : ''}`}</div></div>
+        ${here ? '<span class="here">ЗДЕСЬ</span>' : lock ? '' : `<button data-act="gate" data-id="${g.id}">ВОЙТИ</button>`}</div>
+      ${lock ? `<div class="reqs">${reqs.map(r => `<span class="${r.ok ? 'ok' : ''}">${r.ok ? '✓ ' : ''}${esc(reqText(r))}</span>`).join('')}</div>` : ''}</div></div>`;
   }).join('');
   return `
   <section class="win" style="padding-top:12px"><p class="wt">${esc(gate.name.toUpperCase())}</p>
-    <canvas class="arena" id="arena" role="img" aria-label="Бой во вратах: ${esc(MOBS[gate.id].n)}. Тапни — удар навыком."></canvas>
+    ${resting ? `<div class="rest" id="rest"><div class="hz">${heroArt(true, skinFor(L.rankFor(state.level)))}</div><b>ОХОТНИК ОТДЫХАЕТ</b><span class="note">Энергия кончилась. Выполни задание дня — каждое даёт часы боя.</span><button class="btn" data-act="tab" data-tab="quests">К заданиям</button></div>`
+      : `<canvas class="arena" id="arena" role="img" aria-label="Бой во вратах: ${esc(MOBS[gate.id].n)}. Тапни — удар навыком."></canvas>`}
+    <div class="row" style="justify-content:space-between;font-size:13px"><span>ЭНЕРГИЯ</span><span id="energy">${hrs(left)} из ${L.ENERGY_CAP} ч</span></div>
+    <div class="ebar"><i id="ebar" style="width:${Math.min(100, left / L.ENERGY_CAP * 100)}%"></i></div>
     <div class="row" style="justify-content:center;font:20px 'Russo One'" id="loot"><span class="g"><i class="coin"></i> ${fmt(loot.gold)}</span><span class="m"><i class="gem"></i> ${fmt(loot.mana)}</span></div>
     <p class="note" style="text-align:center;margin:2px 0 10px" id="lootinfo">${lootInfo(loot)}</p>
     <button class="cta gold" style="width:100%;padding:13px" data-act="collect" id="collect">СОБРАТЬ ДОБЫЧУ</button>
   </section>
   <section class="win"><p class="wt">ВРАТА · ТВОЯ СИЛА ${fmt(p)}</p>${list}
-    <p class="note" style="margin:4px 0 0">Сила выше нужной — фарм до ×1.5. Ниже — только 25%. Каждая тень даёт +10%. Вне игры добыча копится до 12 часов.</p></section>`;
+    <p class="note" style="margin:4px 0 0">Охотник бьётся, пока есть энергия: каждое выполненное задание даёт часы боя (тренировка 4 ч, английский 2,5 ч), запас до ${L.ENERGY_CAP} ч. Новые Врата открывают реальные вехи: вес, слова, уроки, тренировки. Сила выше нужной — фарм до ×1.5, ниже — 25%. Каждая тень даёт +10%. Пропуск двух дней подряд — прорыв: лучшее снаряжение теряет уровень.</p></section>`;
 }
 function viewArsenal() {
   const chests = state.chests.map(c => `<button class="chest" style="--rc:${RAR[c.rarity]}" data-act="open" data-id="${esc(c.id)}">${chestImg(c.rarity)}<b style="color:${RAR[c.rarity]}">${esc(L.RARITY_NAMES[c.rarity])}</b>Открыть</button>`).join('');
@@ -1176,6 +1198,7 @@ document.addEventListener('click', async ev => {
   const now = new Date(), key = L.dayKey(now);
   const act = b.dataset.act;
   if (act === 'ovclose') { const g = b.dataset.go; closeOverlay(); if (g && !queue.length) go(g); return; }
+  if (act === 'tab') { go(b.dataset.tab); return; }
   if (act === 'wbcollect') {
     const r = L.collect(state, now);
     fly(b, '#pg', 'coin', 8); SFX.coin();
@@ -1359,7 +1382,7 @@ function welcomeBack() {
   overlay(`<p class="wt" style="justify-content:center">ПОКА ТЕБЯ НЕ БЫЛО</p>
     <div class="big" style="margin:6px 0">${fmt(loot.kills)}</div><p style="margin:0">монстров убито во Вратах ${esc(gate.id)}<br><span class="note">за ${loot.hours.toFixed(1)} ч</span></p>
     <p class="reveal" style="--rc:var(--gold)"><i class="coin"></i> ${fmt(loot.gold)} &nbsp; <i class="gem"></i> ${fmt(loot.mana)}</p>
-    ${loot.hours >= 12 ? '<p class="note bad">Добыча упёрлась в лимит 12 ч — заходи чаще.</p>' : ''}
+    ${energyLeft(loot) <= 0 ? '<p class="note bad">Энергия кончилась — охотник отдыхает. Выполни задания дня, чтобы он снова вышел в бой.</p>' : ''}
     <button class="cta gold" data-act="wbcollect" style="width:100%">Забрать добычу</button>`);
 }
 
@@ -1381,6 +1404,9 @@ setInterval(() => {
     const l = L.pendingLoot(state, now);
     $('#loot').innerHTML = `<span class="g"><i class="coin"></i> ${fmt(l.gold)}</span><span class="m"><i class="gem"></i> ${fmt(l.mana)}</span>`;
     $('#lootinfo').textContent = lootInfo(l);
+    const left = energyLeft(l);
+    $('#energy').textContent = `${hrs(left)} из ${L.ENERGY_CAP} ч`; $('#ebar').style.width = `${Math.min(100, left / L.ENERGY_CAP * 100)}%`;
+    if (left <= 0 && $('#arena')) render();
   }
 }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); render(); welcomeBack(); } else stopBattle(); });
