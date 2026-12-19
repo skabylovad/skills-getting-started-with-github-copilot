@@ -1,1 +1,1 @@
-{"name":"hunter-system","private":true,"type":"module","scripts":{"test":"node --test test/"}}
+{"name":"hunter-system","private":true,"type":"module","scripts":{"test":"node --test test/*.test.js"}}
