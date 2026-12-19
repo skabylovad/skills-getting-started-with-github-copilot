@@ -119,7 +119,11 @@ export function make(id, seed) {
 }
 
 export function parseNum(s) {
-  const t = String(s ?? '').replace(/[\s\u00a0$₸%xх]/gi, '').replace(/млн/gi, '').replace(/[−–]/g, '-').replace(',', '.');
+  let t = String(s ?? '').replace(/[\s\u00a0$₸%xх]/gi, '').replace(/млн|лет|года|год/gi, '').replace(/[−–]/g, '-');
+  const c = t.lastIndexOf(','), d = t.lastIndexOf('.');
+  if (c >= 0 && d >= 0) t = c > d ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, ''); // 1.250,75 или 1,000.5
+  else if (/^-?[1-9]\d{0,2}(,\d{3})+$/.test(t)) t = t.replace(/,/g, '');                      // 1,331 — тысячи
+  else t = t.replace(',', '.');
   if (!/^-?\d+(\.\d+)?$/.test(t)) return NaN;
   return Number(t);
 }
@@ -127,5 +131,7 @@ export function parseNum(s) {
 export function check(p, input) {
   const x = parseNum(input);
   if (!Number.isFinite(x)) return false;
-  return Math.abs(x - p.a) <= Math.max(0.01, Math.abs(p.a) * 0.01) + 1e-9;
+  // Для «во сколько раз» и лет прощаем округление до десятых.
+  const floor = p.unit === 'x' || p.unit === 'лет' ? 0.05 : 0.01;
+  return Math.abs(x - p.a) <= Math.max(floor, Math.abs(p.a) * 0.01) + 1e-9;
 }

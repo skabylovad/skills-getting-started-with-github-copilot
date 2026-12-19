@@ -2,7 +2,7 @@
 import * as SR from './srs.js';
 import * as D from './drills.js';
 import { WORDS, GRAMMAR, SPEAK } from './course-en.js';
-import { FIN_LESSONS, CASE_METRICS } from './course-fin.js';
+import { FIN_LESSONS, CASE_METRICS, MODULES } from './course-fin.js';
 
 export const NEW_PER_DAY = 8, DEBT_LIMIT = 80, REV_CAP = 100, FIN_REV_CAP = 30;
 export const PASS_GRAMMAR = 0.8, PASS_FIN = 4, PASS_TEST = 0.7, TEST_MAX = 20;
@@ -35,10 +35,12 @@ export function normAns(t) {
     .replace(/'ve\b/g, ' have').replace(/'ll\b/g, ' will').replace(/'d\b/g, ' would');
   return s.replace(/…/g, '...').replace(/\s+/g, ' ').trim();
 }
-const stripArt = s => s.replace(/^(a|an|the|to) /, '');
+// Для слов из теста прощаем артикль/«to» и знаки препинания внутри фразы; в грамматике — строго.
+const loose = s => s.replace(/[,.!?;:…"]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(a|an|the|to) /, '');
 export const isRight = (item, text) => {
   const u = normAns(text);
-  return u.length > 0 && item.a.some(a => { const n = normAns(a); return n === u || stripArt(n) === stripArt(u); });
+  if (!u.length) return false;
+  return item.a.some(a => { const n = normAns(a); return n === u || (item.kind === 'word' && loose(n) === loose(u)); });
 };
 
 // ---- Карточки ----
@@ -49,10 +51,16 @@ export function gradeCard(st, id, grade, key) {
   const s = clone(st);
   const i = s.cards.findIndex(c => c.id === id);
   if (i < 0) return st;
-  s.cards[i] = SR.review(s.cards[i], grade, key);
-  const kind = s.cards[i].deck === 'fin' ? 'fin' : 'en';
+  const c = SR.review(s.cards[i], grade, key);
+  s.cards.splice(i, 1);
+  if (grade === 1) s.cards.push(c); else s.cards.splice(i, 0, c); // «Снова» — в конец очереди дня
+  const kind = c.deck === 'fin' ? 'fin' : 'en';
   const day = (kind === 'fin' ? s.fin.days : s.en.days)[key] ||= kind === 'fin' ? { ans: [] } : {};
   day.rev = (day.rev || 0) + 1;
+  if (kind === 'en') {
+    const wordsDone = !!day.words || newWords(s, key).length === 0;
+    if (wordsDone && (dueFor(s, key, 'en').length === 0 || day.rev >= REV_CAP)) day.revDone = true;
+  }
   return s;
 }
 
@@ -108,7 +116,7 @@ export function retryGrammar(st, key) {
   return s;
 }
 
-const enWordCount = t => (String(t).match(/[a-z]+(?:'[a-z]+)?/gi) || []).length;
+export const enWordCount = t => (String(t).match(/[a-z]+(?:'[a-z]+)?/gi) || []).length;
 export function saveListen(st, key, text) {
   const s = clone(st);
   (s.en.days[key] ||= {}).listen = String(text).slice(0, 1000);
@@ -190,8 +198,8 @@ function finKind(st, key, wd) {
   const d = finDay(st, key);
   if (d.kind) return d.kind;
   const all = lessons(st).length;
-  if (st.fin.l >= all) return 'mix';
   if (wd === 6 && st.fin.l >= CASE_FROM) return 'case';
+  if (st.fin.l >= all) return 'mix';
   if (wd === 0 && st.fin.l >= MIX_FROM) return 'mix';
   return 'lesson';
 }
@@ -287,19 +295,40 @@ export function finPlan(st, key, wd) {
 }
 
 // ---- Прогресс ----
-export function progress(st) {
-  let enMin = 0;
-  for (const [key, d] of Object.entries(st.en.days)) {
-    const wd = new Date(key + 'T12:00').getDay();
-    if (d.words) enMin += MIN.words;
-    if (d.rev) enMin += MIN.rev;
-    if (d.gram?.passed) enMin += MIN.gram;
-    if (d.test && d.test.ans.filter(Boolean).length === d.test.items.length) enMin += MIN.test;
-    if (enWordCount(d.listen || '') >= 5) enMin += MIN.listen;
-    if ((d.speak || []).length >= 3 && SPEAK_DAYS.includes(wd)) enMin += MIN.speak;
+// Минуты засчитываются только за законченные части.
+function dayMin(key, d) {
+  const wd = new Date(key + 'T12:00').getDay();
+  let m = 0;
+  if (d.revDone) m += MIN.rev + (d.words ? MIN.words : 0);
+  if (d.gram?.passed) m += MIN.gram;
+  if (d.test && d.test.ans.filter(Boolean).length === d.test.items.length) m += MIN.test;
+  if (enWordCount(d.listen || '') >= 5) m += MIN.listen;
+  if ((d.speak || []).length >= 3 && SPEAK_DAYS.includes(wd)) m += MIN.speak;
+  return m;
+}
+
+// Старые дни удаляются, но их минуты и итоги тестов остаются в архиве.
+export function pruneStudy(st, keep = 120) {
+  const ks = Object.keys(st.en.days).sort(), drop = ks.slice(0, Math.max(0, ks.length - keep));
+  const fks = Object.keys(st.fin.days).sort(), fdrop = fks.slice(0, Math.max(0, fks.length - keep));
+  if (!drop.length && !fdrop.length) return st;
+  const s = clone(st);
+  s.en.minArch ||= 0; s.en.testLog ||= [];
+  for (const k of drop) {
+    s.en.minArch += dayMin(k, s.en.days[k]);
+    const r = testResult(s, k);
+    if (s.en.days[k].test && r.done) s.en.testLog.push({ key: k, ...r });
+    delete s.en.days[k];
   }
+  for (const k of fdrop) delete s.fin.days[k];
+  return s;
+}
+
+export function progress(st) {
+  let enMin = st.en.minArch || 0;
+  for (const [key, d] of Object.entries(st.en.days)) enMin += dayMin(key, d);
   const en = st.cards.filter(c => c.deck === 'en');
-  const tests = Object.entries(st.en.days).filter(([, d]) => d.test).map(([key]) => ({ key, ...testResult(st, key) })).filter(t => t.done);
+  const tests = [...(st.en.testLog || []), ...Object.entries(st.en.days).filter(([, d]) => d.test).map(([key]) => ({ key, ...testResult(st, key) })).filter(t => t.done)];
   const finAcc = Object.fromEntries(Object.entries(st.fin.acc || {}).map(([m, [r, t]]) => [m, t ? Math.round(r / t * 100) : 0]));
   return {
     enMin, b1Pct: Math.min(100, Math.round(enMin / 60 / B1_HOURS * 100)),
@@ -317,6 +346,17 @@ export function validStudy(o) {
   if (!o.cards.every(c => isObj(c) && str(c.id) && str(c.deck) && str(c.front) && str(c.back) && (c.due === null || str(c.due)) && Number.isFinite(c.ivl) && Number.isFinite(c.ease))) return false;
   if (!Number.isFinite(o.en.w) || !Number.isFinite(o.en.g) || !isObj(o.en.days)) return false;
   if (!Number.isFinite(o.fin.l) || !isObj(o.fin.days)) return false;
+  if ('packs' in o && !(isObj(o.packs) && ['words', 'grammar', 'fin'].every(k => !(k in o.packs) || Array.isArray(o.packs[k])))) return false;
+  if ('minArch' in o.en && !Number.isFinite(o.en.minArch)) return false;
+  if ('testLog' in o.en && !Array.isArray(o.en.testLog)) return false;
+  if ('acc' in o.fin && !(isObj(o.fin.acc) && Object.values(o.fin.acc).every(a => Array.isArray(a) && a.length === 2 && a.every(Number.isFinite)))) return false;
+  for (const d of Object.values(o.en.days)) {
+    if (!isObj(d)) return false;
+    if ('test' in d && !(isObj(d.test) && Array.isArray(d.test.items) && Array.isArray(d.test.ans))) return false;
+    if ('gram' in d && !(isObj(d.gram) && Array.isArray(d.gram.ans))) return false;
+    if ('speak' in d && !Array.isArray(d.speak)) return false;
+  }
+  for (const d of Object.values(o.fin.days)) if (!isObj(d) || ('ans' in d && !Array.isArray(d.ans))) return false;
   return true;
 }
 
@@ -336,7 +376,7 @@ export function importPack(st, json) {
   }
   if (p.type === 'en-grammar') {
     const ids = new Set(grammar(s).map(g => g.id));
-    const ok = p.items.filter(g => isObj(g) && str(g.id) && !ids.has(g.id) && str(g.title) && str(g.rule) && Array.isArray(g.examples)
+    const ok = p.items.filter(g => isObj(g) && str(g.id) && !ids.has(g.id) && str(g.title) && str(g.rule) && Array.isArray(g.examples) && g.examples.every(str)
       && Array.isArray(g.ex) && g.ex.length >= 3 && g.ex.every(x => isObj(x) && str(x.q) && x.q.includes('___') && Array.isArray(x.a) && x.a.length && x.a.every(str)));
     if (!ok.length) return { st, error: 'Уроки не подошли по формату' };
     s.packs.grammar.push(...ok);
@@ -344,8 +384,8 @@ export function importPack(st, json) {
   }
   if (p.type === 'fin-lessons') {
     const ids = new Set(lessons(s).map(l => l.id));
-    const ok = p.items.filter(l => isObj(l) && str(l.id) && !ids.has(l.id) && str(l.title) && str(l.theory) && str(l.example) && l.drill in D.DRILLS
-      && str(l.mod) && Array.isArray(l.terms) && l.terms.every(t => Array.isArray(t) && t.length === 3 && t.every(str)));
+    const ok = p.items.filter(l => isObj(l) && str(l.id) && !ids.has(l.id) && str(l.title) && str(l.theory) && str(l.example) && str(l.drill) && Object.hasOwn(D.DRILLS, l.drill)
+      && MODULES.some(m => m.id === l.mod) && Array.isArray(l.terms) && l.terms.every(t => Array.isArray(t) && t.length === 3 && t.every(str)));
     if (!ok.length) return { st, error: 'Уроки не подошли по формату' };
     s.packs.fin.push(...ok.map(l => ({ deeper: '', ...l })));
     return { st: s, added: ok.length };
