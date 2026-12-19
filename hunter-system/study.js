@@ -120,7 +120,7 @@ export function saveSpeak(st, key, pairs) {
   const ok = pairs.map(p => p.map(x => String(x || '').trim())).filter(([w, r]) => w && r).slice(0, 3);
   (s.en.days[key] ||= {}).speak = ok;
   s.cards = s.cards.filter(c => !c.id.startsWith(`m:${key}:`));
-  ok.forEach(([w, r], i) => s.cards.push({ ...SR.newCard(`m:${key}:${i}`, 'my', `Исправь: «${w}»`, r), due: key }));
+  ok.forEach(([w, r], i) => s.cards.push({ ...SR.newCard(`m:${key}:${i}`, 'my', `Исправь: «${w}»`, r), due: SR.addDays(key, 1) }));
   return s;
 }
 

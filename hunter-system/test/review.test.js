@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../logic.js';
+import { newPlain } from './helpers.js';
 
 const MON = new Date(2026, 11, 21, 10);
 const KEY = '2026-12-21';
 
 test('weigh toggle cannot farm record rewards', () => {
-  let s = L.logWeight(L.newState(MON), '2026-12-14', 121).state;
+  let s = L.logWeight(newPlain(MON), '2026-12-14', 121).state;
   s = L.toggleQuest(s, KEY, 'weigh', MON, 120).state;
   const after1 = { lv: s.level, xp: s.xp, end: s.stats.end };
   for (let i = 0; i < 3; i++) {
@@ -19,7 +20,7 @@ test('weigh toggle cannot farm record rewards', () => {
 });
 
 test('undo across level boundary reverts level and points', () => {
-  let s = L.newState(MON); s = L.toggleQuest(s, KEY, 'fin', MON).state; // 30
+  let s = newPlain(MON); s = L.toggleQuest(s, KEY, 'fin', MON).state; // 30
   s = L.toggleQuest(s, KEY, 'eng', MON).state; // 60
   s = L.toggleQuest(s, KEY, 'steps', MON, 6000).state; // 90
   const before = { level: s.level, xp: s.xp, points: s.points };
@@ -30,7 +31,7 @@ test('undo across level boundary reverts level and points', () => {
 });
 
 test('allocated points survive as debt, not as free points', () => {
-  let s = L.newState(MON); s = L.toggleQuest(s, KEY, 'bjj', MON).state; s = L.toggleQuest(s, KEY, 'fin', MON).state; // 120 → lvl2
+  let s = newPlain(MON); s = L.toggleQuest(s, KEY, 'bjj', MON).state; s = L.toggleQuest(s, KEY, 'fin', MON).state; // 120 → lvl2
   s = L.allocate(s, 'str').state;
   assert.equal(s.points, 2);
   s = L.toggleQuest(s, KEY, 'bjj', MON).state; // back to level 1
@@ -46,7 +47,7 @@ test('import rejects bad types and empty states', () => {
   assert.equal(L.importState('{"v":1,"weights":[{"key":"2026-12-21","kg":"<img>"}]}'), null);
   assert.equal(L.importState('{"v":1,"templates":[{"title":"x","stat":"zzz","xp":10}]}'), null);
   assert.equal(L.importState('{"v":1,"level":"<b>"}'), null);
-  const ok = L.importState(L.exportState(L.toggleQuest(L.newState(MON), KEY, 'fin', MON).state));
+  const ok = L.importState(L.exportState(L.toggleQuest(newPlain(MON), KEY, 'fin', MON).state));
   assert.equal(ok.xp, 30);
 });
 
@@ -57,7 +58,7 @@ test('old export without totalXp migrates', () => {
 });
 
 test('completed penalty quest stays listed and can be undone', () => {
-  let s = L.newState(MON); s.penalty = true;
+  let s = newPlain(MON); s.penalty = true;
   s = L.toggleQuest(s, KEY, 'penalty', MON).state;
   assert.ok(L.questsForDay(s, KEY).some(q => q.id === 'penalty'));
   s = L.toggleQuest(s, KEY, 'penalty', MON).state;

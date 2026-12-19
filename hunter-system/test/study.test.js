@@ -105,7 +105,8 @@ test('speaking turns 3 mistakes into my-deck cards, resaving replaces them', () 
   assert.equal(st.cards.filter(c => c.deck === 'my').length, 3);
   st = S.saveSpeak(st, TUE, pairs);
   assert.equal(st.cards.filter(c => c.deck === 'my').length, 3);
-  assert.equal(S.dueFor(st, TUE, 'en').length, 3, 'my cards go to the English review queue');
+  assert.equal(S.dueFor(st, TUE, 'en').length, 0, 'mistake cards do not reopen today\'s reviews');
+  assert.equal(S.dueFor(st, '2026-12-23', 'en').length, 3, 'they come back tomorrow in the English queue');
 });
 
 test('Sunday mini-test replaces grammar after something was learned; 70% wins', () => {

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../logic.js';
+import { newPlain } from './helpers.js';
 
 const MON = new Date(2026, 11, 21, 10);
 const KEY = '2026-12-21';
@@ -13,7 +14,7 @@ test('weekKey is Monday', () => {
 });
 
 test('boss spawns with hp ~70% of week xp and takes quest damage; undo heals', () => {
-  let s = L.newState(MON);
+  let s = newPlain(MON);
   const b = L.currentBoss(s, KEY);
   assert.equal(b.hp, b.maxHp);
   assert.ok(b.maxHp > 300 && b.maxHp < 1500);
@@ -24,7 +25,7 @@ test('boss spawns with hp ~70% of week xp and takes quest damage; undo heals', (
 });
 
 test('killing boss gives reward once, undo reverts', () => {
-  let s = L.newState(MON);
+  let s = newPlain(MON);
   L.currentBoss(s, KEY);
   s = L.toggleQuest(s, KEY, 'fin', MON).state;
   s.boss.hp = 10;
@@ -41,7 +42,7 @@ test('killing boss gives reward once, undo reverts', () => {
 });
 
 test('new week brings new boss, escaped event if alive', () => {
-  let s = L.newState(MON);
+  let s = newPlain(MON);
   s = L.toggleQuest(s, KEY, 'fin', MON).state;
   const r = L.rollover(s, new Date(2026, 11, 28, 10));
   assert.ok(r.events.some(e => e.type === 'bossEscaped'));
@@ -49,7 +50,7 @@ test('new week brings new boss, escaped event if alive', () => {
 });
 
 test('daily clear gives one chest; undo removes it; rarity deterministic', () => {
-  let s = L.newState(MON);
+  let s = newPlain(MON);
   for (const q of L.questsForDay(s, KEY)) s = L.toggleQuest(s, KEY, q.id, MON, q.target || (q.weigh ? 120 : q.waist ? 110 : undefined)).state;
   assert.equal(s.chests.length, 1);
   assert.equal(s.chests[0].rarity, L.chestRarity(KEY, 0));
@@ -66,7 +67,7 @@ test('longer streak never lowers chest odds', () => {
 });
 
 test('open chest gives loot once', () => {
-  let s = L.newState(MON);
+  let s = newPlain(MON);
   s.chests = [{ id: 'c1', rarity: 'epic', day: KEY }];
   const r = L.openChest(s, 'c1');
   assert.equal(r.state.gold, 250); assert.equal(r.state.mana, 20);
@@ -75,14 +76,14 @@ test('open chest gives loot once', () => {
 });
 
 test('raids counted and undone', () => {
-  let s = L.toggleQuest(L.newState(MON), KEY, 'bjj', MON).state;
+  let s = L.toggleQuest(newPlain(MON), KEY, 'bjj', MON).state;
   assert.equal(s.counts.raids, 1);
   s = L.toggleQuest(s, KEY, 'bjj', MON).state;
   assert.equal(s.counts.raids, 0);
 });
 
 test('shadows unlock by best streak and boost farm', () => {
-  const s = L.newState(MON);
+  const s = newPlain(MON);
   assert.equal(L.shadows(s).length, 0);
   const base = L.pendingLoot(s, new Date(MON.getTime() + 10 * H)).gold;
   s.best = 14;
@@ -92,7 +93,7 @@ test('shadows unlock by best streak and boost farm', () => {
 });
 
 test('titles reflect real milestones', () => {
-  const s = L.newState(MON);
+  const s = newPlain(MON);
   assert.ok(L.titles(s).every(t => !t.got));
   s.counts.clears = 1; s.best = 7; s.counts.raids = 10;
   s.weights = [{ key: '2026-12-01', kg: 120 }, { key: '2026-12-21', kg: 114.5 }];
@@ -101,7 +102,7 @@ test('titles reflect real milestones', () => {
 });
 
 test('shop: buy PS5 hour', () => {
-  let s = L.newState(MON);
+  let s = newPlain(MON);
   assert.equal(L.buy(s, 'ps5').ok, false);
   s.gold = 350;
   const r = L.buy(s, 'ps5');

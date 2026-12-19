@@ -1,5 +1,6 @@
 // «Система» — чистая игровая логика. Без DOM; время всегда передаётся параметром.
 import * as TR from './train.js';
+import * as ST from './study.js';
 
 export const STATS = ['str', 'end', 'bjj', 'int', 'eng'];
 export const STAT_NAMES = { str: 'Сила', end: 'Выносливость', bjj: 'Бой (БЖЖ)', int: 'Интеллект', eng: 'Язык' };
@@ -48,8 +49,8 @@ export const HABITS = [
 export const DEFAULT_TEMPLATES = [
   { id: 'steps', title: 'Шаги', stat: 'end', xp: 30, target: 5000, unit: 'шагов' },
   { id: 'bjj', title: 'Рейд: тренировка БЖЖ', stat: 'bjj', xp: 90, raid: true },
-  { id: 'fin', title: 'Фин. анализ 15 мин', stat: 'int', xp: 30 },
-  { id: 'eng', title: 'English 15 мин / 10 слов', stat: 'eng', xp: 30 },
+  { id: 'fin', title: 'Фин. анализ: урок дня', stat: 'int', xp: 35, study: 'fin' },
+  { id: 'eng', title: 'English: сессия дня', stat: 'eng', xp: 40, study: 'en' },
   ...HABITS,
 ];
 
@@ -57,6 +58,9 @@ const PENALTY = { id: 'penalty', title: 'Штраф: 30 приседаний', s
 const WEIGH = { id: 'weigh', title: 'Взвешивание', stat: 'end', xp: 20, unit: 'кг', weigh: true };
 const WAIST = { id: 'waist', title: 'Замер талии', stat: 'end', xp: 20, unit: 'см', waist: true };
 const MINIMUM = { id: 'minimum', title: 'Минимум: 20 приседаний + 20 отжиманий', stat: 'str', xp: 15 };
+const TEST_XP = 40;
+export const studyReady = (s, key, kind, wd = keyToDate(key).getDay()) =>
+  (kind === 'en' ? ST.enPlan(s.study, key, wd) : ST.finPlan(s.study, key, wd)).ready;
 const WORKOUT_XP = 60, PR_XP = 25, PR_MAX = 3, MINIMAL_PER_WEEK = 2;
 const PROGRAM_NAMES = { A: 'А', B: 'Б' };
 
@@ -72,7 +76,7 @@ export function newState(now) {
   const key = dayKey(now);
   const each = v => Object.fromEntries(STATS.map(k => [k, v]));
   return {
-    v: 2, rev: 0, level: 1, xp: 0, totalXp: 0, gold: 0, mana: 0, points: 0,
+    v: 3, rev: 0, level: 1, xp: 0, totalXp: 0, gold: 0, mana: 0, points: 0,
     stats: each(1), alloc: each(0), lastTrained: each(key),
     streak: 0, best: 0,
     templates: DEFAULT_TEMPLATES.map(t => ({ ...t })),
@@ -84,6 +88,7 @@ export function newState(now) {
     chests: [], boss: null, counts: { raids: 0, bosses: 0, clears: 0 }, shop: { ps5: 0 },
     trainDays: [2, 4, 6], workouts: {}, goalKg: null, waist: [], stepsCheck: key,
     rewards: [{ title: 'Скамья', kg: 5, open: false, got: false }],
+    study: ST.newStudy(),
   };
 }
 
@@ -184,11 +189,17 @@ export function toggleQuest(state, key, questId, now, value) {
   if (quest.workout && !TR.isComplete(s.workouts?.[key])) {
     return { state, events: [{ type: 'short', questId }] };
   }
+  const wdq = keyToDate(key).getDay();
+  if (quest.study && !studyReady(s, key, quest.study, wdq)) {
+    return { state, events: [{ type: 'short', questId }] };
+  }
   if (quest.target && !(Number(value) >= quest.target)) {
     return { state, events: [{ type: 'short', questId, need: quest.target }] };
   }
   let gain = quest.raid ? 3 : 1, xp = quest.xp;
   let prs = [];
+  const testWin = quest.study === 'en' && wdq === 0 && ST.testResult(s.study, key).win;
+  if (testWin) xp += TEST_XP;
   if (quest.workout) {
     prs = TR.newRecords(s.workouts, key).slice(0, PR_MAX);
     xp += PR_XP * prs.length; gain += prs.length;
@@ -204,6 +215,7 @@ export function toggleQuest(state, key, questId, now, value) {
   s.stats[quest.stat] += gain;
   s.lastTrained[quest.stat] = key;
   events.push({ type: 'xp', questId, xp: grant.xp, stat: quest.stat });
+  if (testWin) events.push({ type: 'testWin', score: ST.testResult(s.study, key).score });
   if (prs.length) events.push({ type: 'pr', ex: prs.map(id => TR.EXERCISES[id].name) });
   addXp(s, grant.xp, events);
   if (quest.waist) {
@@ -466,6 +478,7 @@ function valid(o) {
   if ('rewards' in o && (!Array.isArray(o.rewards) || !o.rewards.every(r => isObj(r) && typeof r.title === 'string' && isNum(r.kg)))) return false;
   if ('waist' in o && (!Array.isArray(o.waist) || !o.waist.every(w => isObj(w) && typeof w.key === 'string' && isNum(w.cm)))) return false;
   if ('goalKg' in o && o.goalKg !== null && !isNum(o.goalKg)) return false;
+  if ('study' in o && !ST.validStudy(o.study)) return false;
   for (const k of ['counts', 'shop']) if (k in o && (!isObj(o[k]) || !Object.values(o[k]).every(isNum))) return false;
   if ('chests' in o && (!Array.isArray(o.chests) || !o.chests.every(c => isObj(c) && typeof c.id === 'string' && ['common', 'rare', 'epic', 'legendary'].includes(c.rarity)))) return false;
   if (o.boss != null && (!isObj(o.boss) || !isNum(o.boss.hp) || !isNum(o.boss.maxHp) || typeof o.boss.name !== 'string' || typeof o.boss.week !== 'string')) return false;
@@ -492,11 +505,19 @@ export function importState(json) {
 }
 
 // v1 → v2: «Гантели 10 мин» заменены журналом тренировок; добавлены пищевые привычки.
+// v2 → v3: English и фин. анализ стали сессиями Академии.
 export function migrate(s) {
-  if ((s.v || 1) >= 2) return s;
-  s.templates = s.templates.filter(t => t.id !== 'dumbbell');
-  for (const h of HABITS) if (!s.templates.some(t => t.id === h.id)) s.templates.push({ ...h });
-  s.v = 2;
+  if ((s.v || 1) < 2) {
+    s.templates = s.templates.filter(t => t.id !== 'dumbbell');
+    for (const h of HABITS) if (!s.templates.some(t => t.id === h.id)) s.templates.push({ ...h });
+    s.v = 2;
+  }
+  if (s.v < 3) {
+    const def = Object.fromEntries(DEFAULT_TEMPLATES.filter(t => t.study).map(t => [t.id, t]));
+    s.templates = s.templates.map(t => (def[t.id] ? { ...t, ...def[t.id] } : t));
+    s.study ||= ST.newStudy();
+    s.v = 3;
+  }
   return s;
 }
 
