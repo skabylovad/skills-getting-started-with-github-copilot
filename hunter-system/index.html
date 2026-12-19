@@ -4,92 +4,192 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Система</title>
-<meta name="claude:search" content="Личная игра-трекер саморазвития: реальные ежедневные квесты по спорту, борьбе, финансам и английскому дают опыт, уровни и ранги охотника. Охотник фармит Врата в фоне, его сила зависит от реальных дел. Тёмный интерфейс в стиле системных окон RPG, idle-игра, трекер привычек и веса.">
+<meta name="claude:search" content="Личная RPG-игра саморазвития в тёмном sci-fi стиле: реальные ежедневные квесты по спорту, борьбе, финансам и английскому качают охотника, бьют босса недели и открывают сундуки. Охотник сражается во Вратах в фоне, сила зависит от реальных дел. Idle-игра, трекер привычек, тень-армия за серии, титулы, магазин наград.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#05070d;--panel:#0b1324;--line:#1d3a66;--ink:#e6efff;--dim:#8ea3c7;--sys:#4fb3ff;--glow:0 0 18px rgba(79,179,255,.45);--gold:#ffd166;--mana:#9b8cff;--bad:#ff5c7a;--ok:#5be3a6}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:#03050b;--ink:#e8f1ff;--dim:#8a9cc0;--sys:#3fa9ff;--sys2:#8fd8ff;--line:rgba(63,169,255,.35);--glow:0 0 14px rgba(63,169,255,.55);--gold:#ffcc4d;--mana:#a68bff;--bad:#ff4d6d;--ok:#46f0a6;--c-common:#9fb2d0;--c-rare:#3fa9ff;--c-epic:#b26bff;--c-legendary:#ffb020}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#0d1d3a 0%,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-h1,h2,h3,.disp{font-family:"Russo One",Inter,sans-serif;font-weight:400;letter-spacing:.02em;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 50% at 50% -5%,rgba(40,110,220,.35),transparent 70%),radial-gradient(60% 40% at 100% 100%,rgba(120,60,220,.18),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),var(--bg)}
+h1,h2,h3,.disp{font-family:"Russo One",Inter,sans-serif;font-weight:400;margin:0;letter-spacing:.03em}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0f1c35;padding:8px 14px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--sys);outline-offset:2px}
-button.pri{background:linear-gradient(180deg,#1e6fd9,#1452a8);border-color:#4fb3ff;box-shadow:var(--glow);font-weight:700}
-button:disabled{opacity:.45;cursor:default;box-shadow:none}
-input,select,textarea{font-size:16px;background:#08101f;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
-.wrap{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 24px}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.badge{flex:none;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:28px "Russo One";border:2px solid var(--sys);box-shadow:var(--glow);background:#081428}
-.top .lv{flex:1}
-.top .lv b{font:20px "Russo One"}
-.bar{height:10px;border-radius:6px;background:#0d1a30;border:1px solid var(--line);overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#1e6fd9,#7fd0ff);box-shadow:var(--glow);transition:width .5s}
-.money{display:flex;flex-direction:column;align-items:flex-end;font-weight:700;font-size:14px}
+input,textarea{user-select:text;-webkit-user-select:text}
+button{cursor:pointer;min-height:44px;border-radius:4px;border:1px solid var(--line);background:rgba(10,24,48,.8);padding:8px 14px;transition:transform .1s,box-shadow .2s}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--sys2);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.cta{font:16px "Russo One";letter-spacing:.06em;background:linear-gradient(180deg,#2a8cff,#1257c4);border-color:var(--sys2);box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.3);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.cta.gold{background:linear-gradient(180deg,#ffcc4d,#c98a00);color:#1a1000;border-color:#ffe39a;box-shadow:0 0 16px rgba(255,190,60,.55)}
+input,select,textarea{font-size:16px;background:#060c18;border:1px solid var(--line);border-radius:4px;padding:10px;min-height:44px}
+.wrap{max-width:720px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 24px}
 .g{color:var(--gold)}.m{color:var(--mana)}.dim{color:var(--dim)}.bad{color:var(--bad)}.ok{color:var(--ok)}
-.win{background:linear-gradient(180deg,rgba(14,28,56,.92),rgba(8,16,32,.92));border:1px solid var(--sys);border-radius:14px;box-shadow:var(--glow),inset 0 0 24px rgba(79,179,255,.08);padding:16px;margin-bottom:14px}
-.win>h2{font-size:15px;color:var(--sys);text-align:center;margin:-4px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:12px}
+.emb{width:54px;height:54px;position:relative;display:grid;place-items:center}
+.emb svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 6px var(--rc))}
+.emb b{position:relative;font-family:"Russo One";color:var(--rc);text-shadow:0 0 10px var(--rc)}
+.lvl{font:17px "Russo One"}
+.xpbar{position:relative;height:13px;margin-top:5px;background:#07101f;border:1px solid var(--line);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.xpbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#1257c4,#3fa9ff 70%,#bff0ff);box-shadow:var(--glow);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.xpbar span{position:absolute;inset:0;font-size:10px;line-height:12px;text-align:center;font-weight:800;text-shadow:0 0 3px #000}
+.purse{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-weight:800;font-size:14px}
+.purse span{display:flex;align-items:center;gap:5px}
+.coin{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c0,#ffcc4d 45%,#b07800);box-shadow:0 0 6px rgba(255,200,80,.8);display:inline-block;vertical-align:-1px}
+.gem{width:11px;height:11px;background:linear-gradient(135deg,#e3d9ff,#a68bff 50%,#5a3dd6);transform:rotate(45deg);box-shadow:0 0 6px rgba(166,139,255,.8);display:inline-block;vertical-align:-1px;margin:0 2px}
+.icon-btn{min-height:44px;width:44px;padding:0;display:grid;place-items:center;background:none;border-color:transparent;color:var(--dim)}
+.win{position:relative;background:linear-gradient(180deg,rgba(9,22,46,.88),rgba(4,10,22,.92));border:1px solid var(--line);padding:16px;margin-bottom:14px;box-shadow:inset 0 0 30px rgba(63,169,255,.07),0 0 24px rgba(0,0,0,.5)}
+.win::before,.win::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--sys2);filter:drop-shadow(0 0 4px var(--sys))}
+.win::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.win::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.wt{font:13px "Russo One";letter-spacing:.12em;color:var(--sys2);text-shadow:var(--glow);display:flex;align-items:center;gap:8px;margin:-2px 0 12px;min-height:1.4em}
+.wt::before{content:"";flex:none;width:8px;height:8px;background:var(--sys2);box-shadow:var(--glow);transform:rotate(45deg)}
+.wt::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.win.alert{border-color:rgba(255,77,109,.6)}
+.win.alert .wt{color:var(--bad);text-shadow:0 0 10px rgba(255,77,109,.6)}
+.win.alert .wt::before{background:var(--bad)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
-.q{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(29,58,102,.6)}
-.q:last-child{border-bottom:0}
-.chk{flex:none;width:44px;height:44px;border-radius:10px;border:2px solid var(--sys);background:transparent;display:grid;place-items:center;padding:0;font-size:22px;color:var(--ok)}
-.q.done .chk{background:rgba(91,227,166,.15);border-color:var(--ok)}
-.q.done .qt{text-decoration:line-through;color:var(--dim)}
-.q .qt{font-weight:600}
-.q small{display:block;color:var(--dim);font-size:13px}
-.q input{width:110px}
-.tag{font-size:13px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
-.stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(29,58,102,.5)}
-.stat:last-child{border-bottom:0}
-.stat b{font:20px "Russo One"}
-.big{font:40px/1 "Russo One";color:var(--sys);text-shadow:var(--glow)}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
-.hero svg{width:100%;height:auto;max-height:260px}
-.gate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(29,58,102,.5)}
-.gate:last-child{border-bottom:0}
-.gate .r{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:18px "Russo One";border:2px solid currentColor}
-.gate.cur{background:rgba(79,179,255,.08);border-radius:10px;padding-inline:8px}
-.portal{display:block;margin:0 auto;width:min(260px,70vw);height:auto}
-.portal .sw{transform-origin:100px 100px;animation:spin 9s linear infinite}
+.note{font-size:13px;color:var(--dim)}
+.big{font:44px/1 "Russo One";color:var(--sys2);text-shadow:var(--glow)}
+.hpbar{position:relative;height:16px;background:#1a0710;border:1px solid rgba(255,77,109,.5);overflow:hidden}
+.hpbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8a0f2a,#ff4d6d);box-shadow:0 0 10px rgba(255,77,109,.6);transition:width .6s}
+.hpbar span{position:absolute;inset:0;font-size:11px;line-height:14px;text-align:center;font-weight:800;text-shadow:0 0 3px #000}
+.scene{position:relative;height:310px;overflow:hidden;margin:0 -14px 14px;background:radial-gradient(60% 55% at 50% 42%,rgba(63,169,255,.25),transparent 70%),linear-gradient(180deg,#040a18,#071430 60%,#02040a)}
+.scene .floor{position:absolute;left:-20%;right:-20%;bottom:0;height:80px;background:linear-gradient(180deg,transparent,rgba(63,169,255,.15)),repeating-linear-gradient(90deg,rgba(63,169,255,.18) 0 1px,transparent 1px 40px);transform:perspective(200px) rotateX(55deg);transform-origin:bottom}
+.scene .portal{position:absolute;left:50%;top:10px;width:240px;height:240px;margin-left:-120px;opacity:.9}
+.scene .hero{position:absolute;left:50%;bottom:16px;width:170px;margin-left:-85px;animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:scaleY(1.015) translateY(-2px)}}
+.scene .aura{position:absolute;left:50%;bottom:6px;width:250px;height:270px;margin-left:-125px;background:radial-gradient(50% 55% at 50% 60%,var(--aura),transparent 70%);animation:pulse 2.4s ease-in-out infinite;filter:blur(4px)}
+@keyframes pulse{50%{opacity:.6;transform:scale(1.04)}}
+.pt{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:var(--sys2);box-shadow:0 0 6px var(--sys);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-330px);opacity:0}}
+.scene .tag{position:absolute;left:16px;top:14px}
+.scene .tag .disp{font-size:26px;text-shadow:var(--glow)}
+.scene .pw{position:absolute;right:16px;top:14px;text-align:right}
+.scene .nm{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px "Russo One";letter-spacing:.2em;color:var(--sys2);text-shadow:var(--glow)}
+.spin{transform-origin:100px 100px;animation:spin 14s linear infinite}
+.spin.r{animation-direction:reverse;animation-duration:9s}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.portal .sw{animation:none}.bar i{transition:none}}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.cal span{aspect-ratio:1;border-radius:6px;background:#0d1a30;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--dim)}
-.cal .c{background:rgba(91,227,166,.25);border-color:var(--ok);color:var(--ink)}
-.cal .x{background:rgba(255,92,122,.15);border-color:rgba(255,92,122,.5)}
-.cal .t{outline:2px solid var(--sys)}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(5,9,18,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{border:0;background:none;border-radius:0;font-size:12px;color:var(--dim);padding:8px 2px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:3px}
-nav button svg{width:22px;height:22px}
-nav button[aria-current=page]{color:var(--sys);text-shadow:var(--glow)}
-#toasts{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,420px);z-index:10;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{background:rgba(8,18,38,.97);border:1px solid var(--sys);box-shadow:var(--glow);border-radius:12px;padding:10px 14px;animation:pop .25s ease-out}
-.toast b{display:block;color:var(--sys);font:13px "Russo One"}
-@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
-.tpl{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;gap:8px;padding:10px 0;border-bottom:1px solid rgba(29,58,102,.5)}
+.q{position:relative;display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;background:rgba(8,18,38,.7);border:1px solid rgba(63,169,255,.18);border-left:3px solid var(--sys)}
+.q.done{border-left-color:var(--ok);background:rgba(10,40,34,.35)}
+.q.pen{border-left-color:var(--bad)}
+.q .qt{font-weight:700}
+.q.done .qt{color:var(--dim)}
+.q small{display:block;color:var(--dim);font-size:13px}
+.q input{width:92px}
+.chk{flex:none;width:46px;height:46px;padding:0;border:2px solid var(--sys);background:rgba(63,169,255,.06);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);display:grid;place-items:center}
+.q.done .chk{border-color:var(--ok);background:rgba(70,240,166,.18)}
+.chk svg{width:26px;height:26px}
+.xpt{font:13px "Russo One";color:var(--sys2);white-space:nowrap}
+.timer{font:22px "Russo One";color:var(--bad);text-shadow:0 0 10px rgba(255,77,109,.6);font-variant-numeric:tabular-nums}
+.prog{display:flex;gap:4px;margin:8px 0 12px}
+.prog i{flex:1;height:6px;background:#0b1a33;transform:skewX(-20deg)}
+.prog i.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.arena{position:relative;height:230px;overflow:hidden;margin:-4px -4px 10px;background:var(--arena)}
+.arena .ground{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 30px)}
+.fighter{position:absolute;bottom:14px;left:6%;width:105px}
+.fighter.atk{animation:lunge .35s ease-out}
+@keyframes lunge{40%{transform:translateX(55px) rotate(4deg)}}
+.mob{position:absolute;bottom:22px;right:6%;width:125px;transition:opacity .3s,transform .3s}
+.mob.hit{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+.mob.dead{opacity:0;transform:scale(.6)}
+.mob.spawn{animation:spawn .4s ease-out}
+@keyframes spawn{from{opacity:0;transform:translateY(20px) scale(.7)}}
+.mobhp{position:absolute;right:6%;bottom:150px;width:125px;height:6px;background:#1a0710;border:1px solid rgba(255,77,109,.6)}
+.mobhp i{display:block;height:100%;background:var(--bad);transition:width .2s}
+.dmg{position:absolute;font:20px "Russo One";color:#fff;text-shadow:0 0 8px var(--sys),0 2px 0 #000;pointer-events:none;animation:dmg .9s ease-out forwards;white-space:nowrap}
+.dmg.crit{color:var(--gold);font-size:24px;text-shadow:0 0 10px var(--gold),0 2px 0 #000}
+@keyframes dmg{to{transform:translateY(-60px);opacity:0}}
+.slash{position:absolute;right:10%;bottom:50px;width:90px;height:90px;pointer-events:none;animation:slash .3s ease-out forwards}
+@keyframes slash{from{opacity:1;transform:scale(.6) rotate(-20deg)}to{opacity:0;transform:scale(1.2) rotate(10deg)}}
+.arena .kc{position:absolute;left:10px;top:8px;font:12px "Russo One";color:var(--dim)}
+.arena .gn{position:absolute;right:10px;top:8px;font:12px "Russo One"}
+.gate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;margin-bottom:8px;background:rgba(8,18,38,.6);border:1px solid rgba(63,169,255,.15)}
+.gate.cur{border-color:var(--sys);box-shadow:inset 0 0 20px rgba(63,169,255,.15)}
+.gate.lock{opacity:.6}
+.gr{width:44px;height:44px;display:grid;place-items:center;font:20px "Russo One";color:var(--rc);border:2px solid var(--rc);border-radius:50%;box-shadow:0 0 10px var(--rc),inset 0 0 10px var(--rc)}
+.chests{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.chest{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;background:rgba(8,18,38,.6);border:1px solid var(--rc);font-size:12px}
+.chest svg{animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(63,169,255,.15)}
+.item:last-child{border-bottom:0}
+.ico{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(63,169,255,.06)}
+.ico svg{width:30px;height:30px}
+.shadows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font-size:12px}
+.shadows div{padding:8px 2px;border:1px solid rgba(155,140,255,.3);background:rgba(40,20,80,.25)}
+.shadows svg{width:44px;height:56px;filter:drop-shadow(0 0 6px #a68bff)}
+.shadows .off{opacity:.35;filter:grayscale(1)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal span{aspect-ratio:1;display:grid;place-items:center;font-size:12px;color:var(--dim);background:#07101f;border:1px solid rgba(63,169,255,.15)}
+.cal .c{background:rgba(70,240,166,.2);border-color:var(--ok);color:var(--ink);box-shadow:inset 0 0 8px rgba(70,240,166,.3)}
+.cal .x{background:rgba(255,77,109,.12);border-color:rgba(255,77,109,.45)}
+.cal .t{outline:2px solid var(--sys2)}
+.titles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.titles div{padding:10px;border:1px solid rgba(255,176,32,.5);background:rgba(60,40,0,.25)}
+.titles div.off{border-color:rgba(138,156,192,.2);background:none;opacity:.5}
+.titles b{display:block;font:13px "Russo One";color:var(--c-legendary)}
+.titles .off b{color:var(--dim)}
+.chart{width:100%;height:170px;display:block}
+.radar{width:100%;max-width:300px;display:block;margin:0 auto}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(63,169,255,.12)}
+.stat:last-child{border-bottom:0}
+.stat b{font:18px "Russo One"}
+.stat button{width:44px;padding:0}
+.goal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:8px 0}
+.goal .gi{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);color:var(--sys2);font:14px "Russo One"}
+.mini{height:5px;background:#0b1a33;margin-top:4px}
+.mini i{display:block;height:100%;background:var(--sys);box-shadow:var(--glow)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 6px env(safe-area-inset-bottom);background:linear-gradient(180deg,rgba(3,6,14,.88),#03060e);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.6)}
+nav button{position:relative;border:0;background:none;font:10.5px "Russo One";letter-spacing:.03em;color:var(--dim);min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 0;border-radius:0}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--sys2);text-shadow:var(--glow)}
+nav button[aria-current=page]::before{content:"";position:absolute;top:-1px;left:25%;right:25%;height:2px;background:var(--sys2);box-shadow:var(--glow)}
+nav .dot{position:absolute;top:7px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--bad);color:#fff;font:800 10px/17px Inter;padding:0 4px;box-shadow:0 0 8px var(--bad)}
+#toasts{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,420px);z-index:20;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(4,12,28,.96);border:1px solid var(--sys);box-shadow:var(--glow);padding:10px 14px;animation:pop .25s ease-out;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.toast b{display:block;color:var(--sys2);font:12px "Russo One";letter-spacing:.08em}
+@keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+#ov{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:20px;background:rgba(1,3,8,.86);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#ov.on{display:grid;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+#ov .box{width:min(100%,420px);text-align:center}
+#ov .box p{margin:10px 0}
+.pillar{position:fixed;left:50%;top:0;bottom:0;width:160px;margin-left:-80px;background:linear-gradient(90deg,transparent,rgba(120,200,255,.55),transparent);filter:blur(6px);animation:pillar 1.4s ease-out forwards;pointer-events:none}
+@keyframes pillar{from{transform:scaleX(0);opacity:1}40%{transform:scaleX(1)}to{opacity:0}}
+.lvup{font:clamp(40px,13vw,64px)/1 "Russo One";color:#fff;text-shadow:0 0 20px var(--sys),0 0 40px var(--sys);animation:zoom .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes zoom{from{transform:scale(2.2);opacity:0}}
+.reveal{font:24px "Russo One";color:var(--rc);text-shadow:0 0 16px var(--rc)}
+.burst{width:220px;height:220px;margin:0 auto;display:block}
+.burst .ray{transform-origin:100px 100px;animation:spin 6s linear infinite}
+.chest-big{animation:jiggle .5s ease-in-out 2}
+@keyframes jiggle{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.orb{position:fixed;z-index:25;width:16px;height:16px;margin:-8px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff,var(--sys2) 40%,transparent 70%);box-shadow:0 0 14px var(--sys)}
+.flycoin{position:fixed;z-index:25;width:14px;height:14px;margin:-7px;pointer-events:none}
+.spark{position:fixed;z-index:25;width:5px;height:5px;border-radius:50%;pointer-events:none;background:var(--c,#8fd8ff);box-shadow:0 0 8px var(--c,#3fa9ff)}
+.tpl{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;gap:8px;padding:10px 0;border-bottom:1px solid rgba(63,169,255,.15)}
 .tpl .full{grid-column:1/-1}
 .days{display:flex;gap:6px;flex-wrap:wrap}
-.days label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.days label,.sw{display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:8px 10px;min-height:44px}
 textarea{width:100%;min-height:90px}
-.note{font-size:13px;color:var(--dim)}
-.chart{width:100%;height:180px;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top" id="top"></header>
-  <main id="view"><p class="dim">Загрузка Системы…</p></main>
+  <header class="hud" id="hud"></header>
+  <main id="view"><p class="dim">Система загружается…</p></main>
 </div>
 <div id="toasts" aria-live="polite"></div>
+<div id="ov" role="dialog" aria-modal="true" aria-label="Окно Системы"></div>
 <nav id="nav" aria-label="Разделы">
-  <button data-tab="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg>Статус</button>
-  <button data-tab="quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></svg>Квесты</button>
-  <button data-tab="gates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="7" ry="9"/><ellipse cx="12" cy="12" rx="3" ry="5"/></svg>Врата</button>
-  <button data-tab="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6-9 9H5v-6z"/><path d="m4 20 3-3"/></svg>Снаряж.</button>
-  <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16"/><path d="m5 15 4-5 4 3 6-7"/></svg>Прогресс</button>
-  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Настр.</button>
+  <button data-tab="hunter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 4-3 3-3-3z"/><path d="M5 22c0-6 3-10 7-10s7 4 7 10"/></svg>Охотник</button>
+  <button data-tab="quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h16v18H4z"/><path d="m8 12 3 3 5-6"/></svg>Квесты<span class="dot" id="dq" hidden></span></button>
+  <button data-tab="gates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="7" ry="10"/><path d="M12 6c-3 3-3 9 0 12M12 6c3 3 3 9 0 12"/></svg>Врата</button>
+  <button data-tab="arsenal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18v10H3z"/><path d="M3 10l2-5h14l2 5M12 10v10"/></svg>Арсенал<span class="dot" id="dc" hidden></span></button>
+  <button data-tab="chron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16"/><path d="m5 16 4-6 4 3 6-8"/></svg>Хроника</button>
 </nav>
 
 <script type="module">
@@ -97,19 +197,26 @@ import * as L from './logic.js';
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const num = v => (Number.isFinite(+v) ? +v : 0);
+const fmt = n => Math.floor(num(n)).toLocaleString('ru-RU');
 const LS = 'hunter-system-v1';
-const RANK_COLORS = { E: '#8ea3c7', D: '#5be3a6', C: '#4fb3ff', B: '#9b8cff', A: '#ffd166', S: '#ff5c7a' };
+const RC = { E: '#9fb2d0', D: '#46f0a6', C: '#3fa9ff', B: '#b26bff', A: '#ffb020', S: '#ff4d6d' };
+const RAR = { common: '#9fb2d0', rare: '#3fa9ff', epic: '#b26bff', legendary: '#ffb020' };
 const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const TABS = ['hunter', 'quests', 'gates', 'arsenal', 'chron', 'settings'];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let state = null;
 try { state = L.importState(localStorage.getItem(LS) || ''); } catch {}
 const fresh = !state;
 if (!state) state = L.newState(new Date());
-let tab = ['status', 'quests', 'gates', 'gear', 'progress', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'quests';
+let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'hunter';
 let dbRef = null, writing = false, pendingWrite = false, resetArm = false, importArm = false;
-const baseRev = state.rev || 0; // версия локальной копии на момент открытия
+const baseRev = state.rev || 0;
+let sound = true;
+try { sound = localStorage.getItem('hs-sound') !== '0'; } catch {}
 
-// ---------- Сохранение ----------
+// ---------- Сохранение (локально + облако артефакта) ----------
 function prune(s) {
   const keys = Object.keys(s.days).sort();
   for (const k of keys.slice(0, Math.max(0, keys.length - 120))) delete s.days[k];
@@ -143,7 +250,7 @@ async function initDb() {
     if (!id) return;
     const ref = db.doc('data/users/' + id + '/main');
     const snap = await Promise.race([ref.get(), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 10000))]);
-    if (snap.metadata && snap.metadata.fromCache) { retryDb(); return; } // не знаем, что в облаке — не трогаем
+    if (snap.metadata && snap.metadata.fromCache) { retryDb(); return; }
     const remote = snap.exists ? L.importState(snap.data().json) : null;
     dbRef = ref;
     if (remote && L.pickNewer({ rev: baseRev }, remote) === 'remote') {
@@ -158,243 +265,466 @@ async function initDb() {
   } catch { retryDb(); } finally { dbStarting = false; }
 }
 
-// ---------- Системные окна ----------
+// ---------- Звук ----------
+let actx = null;
+function tone(freqs, dur = 0.12, type = 'square', vol = 0.05, gap = 0.07) {
+  if (!sound) return;
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = actx.currentTime;
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(vol, t0 + i * gap);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * gap + dur);
+      o.connect(g).connect(actx.destination);
+      o.start(t0 + i * gap); o.stop(t0 + i * gap + dur + 0.02);
+    });
+  } catch {}
+}
+const SFX = {
+  quest: () => tone([660, 990], 0.1, 'triangle', 0.08),
+  undo: () => tone([300], 0.08, 'triangle', 0.05),
+  coin: () => tone([1320, 1760, 2093], 0.08, 'sine', 0.05, 0.05),
+  level: () => tone([523, 659, 784, 1047, 1319], 0.25, 'triangle', 0.08, 0.09),
+  chest: () => tone([392, 523, 659, 880, 1175], 0.2, 'sine', 0.07, 0.08),
+  boss: () => tone([196, 147, 110, 587, 784], 0.3, 'sawtooth', 0.04, 0.12),
+};
+
+// ---------- Эффекты ----------
+function sparks(el, color = '#8fd8ff', n = 14) {
+  if (reduce || !el) return;
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark'; s.style.setProperty('--c', color);
+    s.style.left = cx + 'px'; s.style.top = cy + 'px';
+    document.body.append(s);
+    const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 50;
+    s.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px)`, opacity: 0 }], { duration: 600, easing: 'ease-out' }).onfinish = () => s.remove();
+  }
+}
+function fly(fromEl, toSel, kind = 'orb', n = 1) {
+  const to = $(toSel);
+  if (reduce || !fromEl || !to) return;
+  const a = fromEl.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const ax = a.left + a.width / 2, ay = a.top + a.height / 2, dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+  for (let i = 0; i < n; i++) {
+    const o = document.createElement('div');
+    o.className = kind === 'coin' ? 'coin flycoin' : 'orb';
+    o.style.left = ax + 'px'; o.style.top = ay + 'px';
+    document.body.append(o);
+    const jx = (Math.random() - 0.5) * 90;
+    o.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx / 2 + jx}px,${dy / 2 - 70}px) scale(1.3)` }, { transform: `translate(${dx}px,${dy}px) scale(.5)`, opacity: 0.3 }], { duration: 650 + i * 70, easing: 'cubic-bezier(.5,0,.6,1)' }).onfinish = () => o.remove();
+  }
+}
 function toast(title, text) {
   const el = document.createElement('div');
   el.className = 'toast';
   el.innerHTML = `<b>[СИСТЕМА] ${esc(title)}</b>${esc(text)}`;
-  $('#toasts').append(el);
-  setTimeout(() => el.remove(), 3800);
+  const box = $('#toasts');
+  while (box.children.length > 2) box.firstChild.remove();
+  box.append(el);
+  setTimeout(() => el.remove(), 3600);
 }
-function announce(events) {
+const queue = [];
+function overlay(html) { queue.push(html); if (queue.length === 1) showNext(); }
+function showNext() {
+  const o = $('#ov');
+  if (!queue.length) { o.className = ''; o.innerHTML = ''; return; }
+  o.innerHTML = `<div class="box">${queue[0]}</div>`;
+  o.className = 'on';
+  setTimeout(() => o.querySelector('button')?.focus(), 50);
+}
+function closeOverlay() { queue.shift(); showNext(); }
+
+function announce(events, srcEl) {
   for (const e of events) {
-    if (e.type === 'xp') toast('Задание выполнено', `+${e.xp} XP · ${L.STAT_NAMES[e.stat]} +${e.questId === 'bjj' ? 3 : 1}`);
-    if (e.type === 'clear') toast('Ежедневный квест пройден', `Бонус +${e.bonus} XP · Серия: ${e.streak} дн.`);
-    if (e.type === 'level') toast('Уровень повышен!', `Уровень ${e.level}. Получено 3 очка характеристик.`);
-    if (e.type === 'rank') toast('Новый ранг!', `Ты теперь охотник ранга ${e.rank}.`);
-    if (e.type === 'record') toast('Новый рекорд веса', `−${e.drop} кг. Выносливость +1, +100 XP.`);
-    if (e.type === 'missed') toast('Штрафная зона', `Пропущено дней: ${e.count}. Сегодня добавлено штрафное задание.`);
-    if (e.type === 'streakLost') toast('Серия прервана', `Была серия ${e.was} дн. Начни заново — сегодня.`);
-    if (e.type === 'short') toast('Мало', e.need ? `Нужно не меньше ${e.need}.` : 'Введи корректное значение.');
+    if (e.type === 'xp') { toast('Задание выполнено', `+${e.xp} XP · ${L.STAT_NAMES[e.stat]} ↑`); SFX.quest(); sparks(srcEl, '#46f0a6'); fly(srcEl, '.xpbar'); }
+    if (e.type === 'hit') { const h = $('#bosshp'); if (h) { sparks(h, '#ff4d6d', 10); } }
+    if (e.type === 'undo') SFX.undo();
+    if (e.type === 'clear') { SFX.chest(); overlay(`<div class="pillar" style="background:linear-gradient(90deg,transparent,rgba(70,240,166,.45),transparent)"></div><p class="wt" style="justify-content:center">ЕЖЕДНЕВНЫЙ КВЕСТ</p><div class="lvup" style="font-size:38px">ПРОЙДЕН</div>
+        <p>Бонус <b class="ok">+${num(e.bonus)} XP</b> · Серия <b>${num(e.streak)}</b> дн.</p>
+        <div>${chestSvg(e.chest, 90)}</div><p class="reveal" style="--rc:${RAR[e.chest]}">${esc(L.RARITY_NAMES[e.chest] || '')} сундук</p>
+        <button class="cta" data-act="ovclose" data-go="arsenal" style="width:100%">Открыть в Арсенале</button>`); }
+    if (e.type === 'level') { SFX.level(); overlay(`<div class="pillar"></div><p class="wt" style="justify-content:center">ПОВЫШЕНИЕ УРОВНЯ</p><div class="lvup">LEVEL UP</div>
+        <p class="big" style="margin:16px 0">${num(e.level)}</p><p>Получено <b class="ok">3 очка</b> характеристик</p>
+        <button class="cta" data-act="ovclose" data-go="hunter" style="width:100%">Распределить</button>`); }
+    if (e.type === 'rank') overlay(`<div class="pillar"></div><p class="wt" style="justify-content:center">НОВЫЙ РАНГ</p>${emblem(e.rank, 140)}
+        <p class="lvup" style="font-size:30px;margin-top:14px">РАНГ ${esc(e.rank)}</p><button class="cta" data-act="ovclose" style="width:100%">Принять</button>`);
+    if (e.type === 'bossDown') { SFX.boss(); overlay(`<div class="pillar" style="background:linear-gradient(90deg,transparent,rgba(255,180,60,.5),transparent)"></div><p class="wt" style="justify-content:center">БОСС НЕДЕЛИ</p>
+        <div class="lvup" style="font-size:34px;text-shadow:0 0 20px #ffb020">ПОВЕРЖЕН</div><p>${esc(e.name)} пал от твоих реальных дел.</p>
+        <p><i class="coin"></i> <b class="g">+300</b> и <b style="color:var(--c-legendary)">легендарный сундук</b></p><button class="cta gold" data-act="ovclose" style="width:100%">Забрать</button>`); }
+    if (e.type === 'record') toast('Новый рекорд веса', `−${num(e.drop)} кг · Выносливость +1 · +100 XP`);
+    if (e.type === 'missed') toast('Штрафная зона', `Пропущено дней: ${num(e.count)}. Добавлено штрафное задание.`);
+    if (e.type === 'streakLost') toast('Серия прервана', `Была ${num(e.was)} дн. Начни новую сегодня.`);
+    if (e.type === 'bossEscaped') toast('Босс ушёл', `${e.name} не был побеждён. Появился новый.`);
+    if (e.type === 'short') toast('Недостаточно', e.need ? `Нужно не меньше ${fmt(e.need)}.` : 'Введи корректное значение.');
   }
 }
-
 function tick() {
   const r = L.rollover(state, new Date());
   if (r.state !== state) { state = r.state; save(); announce(r.events); }
 }
 
-// ---------- Отрисовка ----------
-const fmt = n => Math.floor(n).toLocaleString('ru-RU');
-function header() {
-  const r = L.rankFor(state.level), need = L.xpToNext(state.level);
-  $('#top').innerHTML = `
-    <div class="badge" style="color:${RANK_COLORS[r]};border-color:${RANK_COLORS[r]}">${r}</div>
-    <div class="lv"><b>Уровень ${state.level}</b> <span class="dim">· ${fmt(state.xp)} / ${fmt(need)} XP</span>
-      <div class="bar"><i style="width:${Math.min(100, state.xp / need * 100)}%"></i></div></div>
-    <div class="money"><span class="g">● ${fmt(state.gold)}</span><span class="m">◆ ${fmt(state.mana)}</span></div>`;
+// ---------- Графика ----------
+function emblem(rank, size = 54) {
+  const c = RC[rank] || RC.E;
+  return `<div class="emb" style="--rc:${c};width:${size}px;height:${size}px;margin:0 auto"><svg viewBox="0 0 60 60"><path d="M30 2 55 16v28L30 58 5 44V16z" fill="rgba(5,12,26,.9)" stroke="${c}" stroke-width="2.5"/><path d="M30 9 49 20v20L30 51 11 40V20z" fill="none" stroke="${c}" stroke-opacity=".4"/></svg><b style="font-size:${Math.round(size * 0.45)}px">${esc(rank)}</b></div>`;
 }
-
-function hunterSvg(key) {
-  const cool = L.STATS.some(k => L.coolMult(state, k, key) < 1);
-  const eye = cool ? '#8ea3c7' : '#7fd0ff';
-  const aura = Math.min(1, 0.25 + state.streak * 0.05);
-  return `<svg viewBox="0 0 200 240" role="img" aria-label="Охотник">
-    <defs><radialGradient id="au" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#4fb3ff" stop-opacity="${aura}"/><stop offset="1" stop-color="#4fb3ff" stop-opacity="0"/></radialGradient></defs>
-    <ellipse cx="100" cy="130" rx="95" ry="110" fill="url(#au)"/>
-    <path d="M100 30c-17 0-28 12-28 30 0 10 4 18 10 23l-4 5c-26 8-38 30-42 62l-6 60h140l-6-60c-4-32-16-54-42-62l-4-5c6-5 10-13 10-23 0-18-11-30-28-30z" fill="#03060c" stroke="#1d3a66" stroke-width="2"/>
-    <path d="M72 58c8-22 48-26 58 2-10-8-20-10-29-10s-21 2-29 8z" fill="#0b1324"/>
-    <path d="M86 64l10 3M114 64l-10 3" stroke="${eye}" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${eye})"/>
-    <path d="M150 120l26-60" stroke="#7fd0ff" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #4fb3ff)"/>
-    <path d="M146 128l12 4" stroke="#1d3a66" stroke-width="6" stroke-linecap="round"/>
+function hunterSvg(dim) {
+  const eye = dim ? '#6f84a8' : '#8fe3ff';
+  return `<svg viewBox="0 0 200 260" role="img" aria-label="Охотник">
+    <path d="M58 250 70 150c4-30 16-46 30-52 14 6 26 22 30 52l12 100z" fill="#050911"/>
+    <path d="M100 98c-14 6-26 22-30 52l-8 70 26-52 12 82 12-82 26 52-8-70c-4-30-16-46-30-52z" fill="#0b1830" stroke="#1f4c8a" stroke-width="1.5"/>
+    <path d="M44 248c6-40 10-70 26-98l-6 98zM156 248c-6-40-10-70-26-98l6 98z" fill="#070d1a" stroke="#163a6e"/>
+    <path d="M72 66c0-24 12-40 28-40s28 16 28 40c0 12-6 24-12 30H84c-6-6-12-18-12-30z" fill="#060b16" stroke="#1f4c8a" stroke-width="1.5"/>
+    <path d="M80 62c4-12 12-20 20-20s16 8 20 20c-6 4-12 6-20 6s-14-2-20-6z" fill="#02040a"/>
+    <path d="M86 60l11 3M114 60l-11 3" stroke="${eye}" stroke-width="3.5" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${eye})"/>
+    <path d="M100 102v40" stroke="#1f4c8a" stroke-width="1.5"/>
+    <path d="M140 160 178 74" stroke="#bff0ff" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 8px #3fa9ff)"/>
+    <path d="M134 166l14 6M141 150l-8 18" stroke="#2a5fa8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M62 168 40 196" stroke="#8fd8ff" stroke-width="3" stroke-linecap="round" opacity=".7" style="filter:drop-shadow(0 0 6px #3fa9ff)"/>
   </svg>`;
 }
-
-function viewStatus(key) {
-  const p = L.power(state, key);
-  const rows = L.STATS.map(k => {
-    const m = L.coolMult(state, k, key);
-    const eff = L.effectiveStat(state, k, key);
-    return `<div class="stat"><div><div>${L.STAT_NAMES[k]}</div>
-      <small class="${m < 1 ? 'bad' : 'dim'}">${m < 1 ? `Остывание −${Math.round((1 - m) * 100)}% · тренируй, чтобы вернуть` : `Реально: ${state.stats[k]}${state.alloc[k] ? ` · очки +${state.alloc[k]}` : ''}`}</small></div>
-      <b>${fmt(eff + state.alloc[k])}</b>
-      <button data-act="alloc" data-stat="${k}" aria-label="Вложить очко в ${L.STAT_NAMES[k]}" ${state.points ? '' : 'disabled'}>+</button></div>`;
-  }).join('');
-  return `
-  <section class="win"><h2>ОКНО СТАТУСА</h2>
-    <div class="hero">${hunterSvg(key)}
-      <div><div class="dim">Сила охотника</div><div class="big">${fmt(p)}</div>
-        <p style="margin:10px 0 0">Серия: <b>${state.streak}</b> дн. <span class="dim">(рекорд ${state.best})</span></p>
-        <p class="dim" style="margin:4px 0 0">Ранг ${L.rankFor(state.level)} · Очков: <b class="ok">${state.points}</b></p></div>
-    </div></section>
-  <section class="win"><h2>ХАРАКТЕРИСТИКИ</h2>${rows}
-    <p class="note">Характеристики растут только от реальных заданий. Без тренировок 3+ дня характеристика остывает — охотник фармит медленнее.</p></section>`;
+function portalSvg(c) {
+  return `<svg class="portal" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="pgr"><stop offset="0" stop-color="#000"/><stop offset=".5" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="98" fill="url(#pgr)"/>
+    <g class="spin" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round"><path d="M100 22a78 78 0 0 1 78 78"/><path d="M100 178a78 78 0 0 1-78-78"/><path d="M40 52a78 78 0 0 1 20-18"/></g>
+    <g class="spin r" fill="none" stroke="${c}" stroke-width="1.5" opacity=".6"><path d="M100 48a52 52 0 0 1 52 52"/><path d="M100 152a52 52 0 0 1-52-52"/></g>
+    <ellipse cx="100" cy="100" rx="30" ry="38" fill="#010206" stroke="${c}" stroke-width="2"/></svg>`;
+}
+const MOBS = {
+  E: { n: 'Тоннельный грызун', c: '#9fb2d0', body: 'M20 96c0-30 20-50 50-50s50 20 50 50c0 8-6 12-14 12H34c-8 0-14-4-14-12z', extra: '<path d="M44 50 34 24l20 18M96 50l10-26-20 18" fill="#2a3446"/><path d="M56 92l4 8 4-8M76 92l4 8 4-8" fill="#e8f1ff"/>', eyes: [[56, 72], [84, 72]] },
+  D: { n: 'Затопленный волк', c: '#46f0a6', body: 'M8 100l18-38 30-14 18-26 12 22 30 8 14 30-16 22H22z', extra: '<path d="M74 22l8-16 6 20" fill="#0f2a22"/><path d="M110 86h20" stroke="#46f0a6" stroke-width="2"/>', eyes: [[96, 56]] },
+  C: { n: 'Каменный голем', c: '#c9d4e6', body: 'M30 108V56l14-26h52l14 26v52zM14 60h16v38H14zM110 60h16v38h-16z', extra: '<path d="M46 76h48M52 92h36" stroke="#3a4356" stroke-width="3"/>', eyes: [[56, 54], [84, 54]] },
+  B: { n: 'Ледяной рыцарь', c: '#8fd8ff', body: 'M40 108V62c0-24 12-42 30-42s30 18 30 42v46zM20 40l20 22M120 40l-20 22', extra: '<path d="M52 50h36v8H52z" fill="#0a1626"/><path d="M70 4l7 16H63z" fill="#8fd8ff"/>', eyes: [[62, 54], [78, 54]] },
+  A: { n: 'Пепельный демон', c: '#ffb020', body: 'M24 108c0-42 16-72 46-72s46 30 46 72zM40 46 24 8l28 28M100 46l16-38-28 28', extra: '<path d="M48 104c6-16 14-22 22-34 8 12 16 18 22 34" fill="#ff6a00" opacity=".55"/>', eyes: [[58, 62], [82, 62]] },
+  S: { n: 'Багровый змей', c: '#ff4d6d', body: 'M10 104c12-34 32-32 42-12s32 20 34-8-10-48 16-62c26-12 42 12 34 32-6 14-20 12-22 2', extra: '', eyes: [[118, 30]] },
+};
+function mobSvg(id) {
+  const m = MOBS[id] || MOBS.E;
+  const shape = id === 'S'
+    ? `<path d="${m.body}" fill="none" stroke="#3a0a14" stroke-width="18" stroke-linecap="round"/><path d="${m.body}" fill="none" stroke="${m.c}" stroke-width="2" style="filter:drop-shadow(0 0 6px ${m.c})"/>`
+    : `<path d="${m.body}" fill="#0c111c" stroke="${m.c}" stroke-width="2" style="filter:drop-shadow(0 0 6px ${m.c})"/>`;
+  return `<svg viewBox="0 0 140 112" aria-label="${esc(m.n)}">${shape}${m.extra}${m.eyes.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#ff304f" style="filter:drop-shadow(0 0 5px #ff304f)"/>`).join('')}</svg>`;
+}
+function chestSvg(r, w = 64) {
+  const c = RAR[r] || RAR.common;
+  return `<svg viewBox="0 0 64 54" width="${w}" height="${Math.round(w * 54 / 64)}" style="filter:drop-shadow(0 0 10px ${c})" aria-hidden="true"><path d="M6 22h52v28H6z" fill="#0c1424" stroke="${c}" stroke-width="2"/><path d="M6 22c0-12 10-18 26-18s26 6 26 18z" fill="#101c33" stroke="${c}" stroke-width="2"/><path d="M28 20h8v12h-8z" fill="${c}"/><path d="M6 30h52" stroke="${c}" stroke-opacity=".5"/><path d="M16 22v28M48 22v28" stroke="${c}" stroke-opacity=".35"/></svg>`;
+}
+const SHADOW = `<svg viewBox="0 0 44 56" aria-hidden="true"><path d="M22 4c-7 0-11 6-11 12 0 5 2 8 4 10-7 3-11 10-12 28h38c-1-18-5-25-12-28 2-2 4-5 4-10 0-6-4-12-11-12z" fill="#120a26" stroke="#a68bff"/><path d="M17 16l4 1M27 16l-4 1" stroke="#c9b8ff" stroke-width="2" stroke-linecap="round"/></svg>`;
+function radar(key) {
+  const vals = L.STATS.map(k => L.effectiveStat(state, k, key) + state.alloc[k]);
+  const max = Math.max(10, ...vals);
+  const P = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [150 + Math.cos(a) * r, 122 + Math.sin(a) * r]; };
+  const poly = r => L.STATS.map((_, i) => P(i, r).map(v => v.toFixed(1)).join(',')).join(' ');
+  const pts = vals.map((v, i) => P(i, Math.max(6, 90 * v / max)).map(x => x.toFixed(1)).join(',')).join(' ');
+  const labels = L.STATS.map((k, i) => { const [x, y] = P(i, 110); return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="#8a9cc0" font-size="12" font-family="Inter">${L.STAT_NAMES[k].split(' ')[0]} ${fmt(vals[i])}</text>`; }).join('');
+  return `<svg class="radar" viewBox="0 0 300 244" role="img" aria-label="Пятиугольник характеристик">
+    ${[0.33, 0.66, 1].map(f => `<polygon points="${poly(90 * f)}" fill="none" stroke="rgba(63,169,255,.25)"/>`).join('')}
+    ${L.STATS.map((_, i) => { const [x, y] = P(i, 90); return `<line x1="150" y1="122" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(63,169,255,.2)"/>`; }).join('')}
+    <polygon points="${pts}" fill="rgba(63,169,255,.3)" stroke="#8fd8ff" stroke-width="2" style="filter:drop-shadow(0 0 6px #3fa9ff)"/>
+    ${labels}</svg>`;
 }
 
+// ---------- Экраны ----------
+function bestTitle() {
+  const got = L.titles(state).filter(t => t.got);
+  return got.length ? got[got.length - 1].name : 'Новичок';
+}
+function hud() {
+  const r = L.rankFor(state.level), need = L.xpToNext(state.level);
+  $('#hud').innerHTML = `${emblem(r)}
+    <div><div class="lvl">УР. ${num(state.level)} <span class="dim" style="font:12px Inter">· ${esc(bestTitle())}</span></div>
+      <div class="xpbar"><i style="width:${Math.min(100, state.xp / need * 100)}%"></i><span>${fmt(state.xp)} / ${fmt(need)} XP</span></div></div>
+    <div class="row" style="gap:2px;flex-wrap:nowrap"><div class="purse"><span id="pg"><i class="coin"></i>${fmt(state.gold)}</span><span><i class="gem"></i>${fmt(state.mana)}</span></div>
+      <button class="icon-btn" data-tab="settings" aria-label="Настройки"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button></div>`;
+}
 function untilReset() {
   const now = new Date(), r = new Date(now);
   r.setHours(4, 0, 0, 0);
   if (r <= now) r.setDate(r.getDate() + 1);
-  const m = Math.round((r - now) / 6e4);
-  return `${Math.floor(m / 60)} ч ${m % 60} мин`;
+  const s = Math.max(0, Math.round((r - now) / 1000));
+  return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
-
+function bossBlock(key, compact) {
+  const b = L.currentBoss(state, key);
+  const left = 7 - ((L.keyToDate(key).getDay() + 6) % 7);
+  const pct = Math.max(0, b.hp / b.maxHp * 100);
+  return `<section class="win ${b.defeated ? '' : 'alert'}"><p class="wt">БОСС НЕДЕЛИ</p>
+    <div class="row"><div class="sp"><div class="disp" style="font-size:18px;color:${esc(b.color || '#ff4d6d')}">${esc(b.name)}</div>
+      <div class="note">${b.defeated ? 'Повержен. Новый появится в понедельник.' : `Каждое выполненное задание — удар. Дней до побега: ${left}`}</div></div>
+      ${b.defeated ? '<span class="ok disp">✓</span>' : ''}</div>
+    <div class="hpbar" style="margin-top:10px" id="bosshp"><i style="width:${pct}%"></i><span>${fmt(b.hp)} / ${fmt(b.maxHp)} HP</span></div>
+    ${compact || b.defeated ? '' : '<p class="note" style="margin:8px 0 0">Награда: <b class="g">300 золота</b> и <b style="color:var(--c-legendary)">легендарный сундук</b>.</p>'}</section>`;
+}
+function viewHunter(key) {
+  const p = L.power(state, key);
+  const cool = L.STATS.filter(k => L.coolMult(state, k, key) < 1);
+  const aura = Math.min(0.85, 0.15 + state.streak * 0.06);
+  const qs = L.questsForDay(state, key), day = state.days[key] || { done: {} };
+  const doneN = qs.filter(q => day.done[q.id]).length;
+  const parts = reduce ? '' : Array.from({ length: 14 }, (_, i) => `<i class="pt" style="left:${(i * 37) % 100}%;animation-duration:${4 + (i % 5)}s;animation-delay:${-i * 0.7}s"></i>`).join('');
+  const nextGate = L.GATES.find(g => g.req > p);
+  const ns = L.nextShadow(state);
+  const goals = [
+    ns && { i: '☾', t: `${ns.name}: серия ${ns.days} дн.`, d: `Лучшая серия ${num(state.best)}. Осталось ${ns.days - state.best} дн.`, f: state.best / ns.days },
+    nextGate && { i: nextGate.id, t: `Врата ${nextGate.id}: сила ${nextGate.req}`, d: `Сейчас ${fmt(p)}. Не хватает ${fmt(nextGate.req - p)}.`, f: p / nextGate.req },
+    { i: '↑', t: `Уровень ${state.level + 1}`, d: `Ещё ${fmt(L.xpToNext(state.level) - state.xp)} XP`, f: state.xp / L.xpToNext(state.level) },
+  ].filter(Boolean);
+  const stats = L.STATS.map(k => {
+    const m = L.coolMult(state, k, key);
+    return `<div class="stat"><div>${L.STAT_NAMES[k]}<div class="note ${m < 1 ? 'bad' : ''}">${m < 1 ? `Остывает: −${Math.round((1 - m) * 100)}%` : `реальные ${num(state.stats[k])}${state.alloc[k] ? ` + очки ${num(state.alloc[k])}` : ''}`}</div></div>
+      <b>${fmt(L.effectiveStat(state, k, key) + state.alloc[k])}</b>
+      <button data-act="alloc" data-stat="${k}" aria-label="Вложить очко: ${L.STAT_NAMES[k]}" ${state.points > 0 ? 'class="cta"' : 'disabled'}>+</button></div>`;
+  }).join('');
+  return `
+  <div class="scene" style="--aura:rgba(63,169,255,${aura})">
+    ${portalSvg(RC[state.gate] || RC.E)}<div class="floor"></div><div class="aura"></div>${parts}
+    <div class="hero">${hunterSvg(cool.length > 2)}</div>
+    <div class="tag"><div class="note">Серия</div><div class="disp">${num(state.streak)} <span style="font-size:13px" class="dim">дн.</span></div></div>
+    <div class="pw"><div class="note">Сила</div><div class="big" style="font-size:36px">${fmt(p)}</div></div>
+    <div class="nm">ОХОТНИК РАНГА ${L.rankFor(state.level)}</div>
+  </div>
+  <section class="win ${day.cleared ? '' : (state.penalty ? 'alert' : '')}"><p class="wt">ЦЕЛЬ ДНЯ</p>
+    <div class="prog">${qs.map(q => `<i class="${day.done[q.id] ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="row"><div class="sp">${day.cleared ? '<b class="ok">Квест дня пройден.</b> Отдыхай, охотник.' : `<b>${doneN} из ${qs.length}</b> заданий<div class="note">До штрафа <b class="bad" id="timer">${untilReset()}</b></div>`}</div>
+      ${day.cleared ? '' : '<button class="cta" data-tab="quests">В БОЙ</button>'}</div></section>
+  ${bossBlock(key, true)}
+  ${state.chests.length ? `<section class="win"><div class="row">${chestSvg(state.chests[0].rarity, 54)}<div class="sp"><b>Неоткрытых сундуков: ${state.chests.length}</b><div class="note">Внутри золото и камни маны</div></div><button class="cta gold" data-tab="arsenal">Открыть</button></div></section>` : ''}
+  <section class="win"><p class="wt">ХАРАКТЕРИСТИКИ ${state.points > 0 ? `· <span class="ok">ОЧКОВ: ${num(state.points)}</span>` : ''}</p>${radar(key)}${stats}</section>
+  <section class="win"><p class="wt">СЛЕДУЮЩИЕ ЦЕЛИ</p>${goals.map(g => `<div class="goal"><div class="gi">${esc(g.i)}</div><div><b>${esc(g.t)}</b><div class="note">${esc(g.d)}</div><div class="mini"><i style="width:${Math.min(100, g.f * 100)}%"></i></div></div></div>`).join('')}</section>`;
+}
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#46f0a6" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg>';
 function viewQuests(key) {
   const qs = L.questsForDay(state, key);
   const day = state.days[key] || { done: {} };
   const items = qs.map(q => {
     const d = day.done[q.id];
     const needsValue = q.target || q.weigh;
-    const ctl = needsValue && !d
-      ? `<input type="number" inputmode="decimal" id="v-${esc(q.id)}" placeholder="${q.weigh ? 'кг' : esc(q.target)}" aria-label="${esc(q.title)}"><button data-act="q" data-id="${esc(q.id)}">OK</button>`
-      : '';
-    return `<div class="q ${d ? 'done' : ''}">
-      <button class="chk" data-act="q" data-id="${esc(q.id)}" aria-label="${d ? 'Отменить' : 'Выполнить'}: ${esc(q.title)}" ${needsValue && !d ? 'data-needs="1"' : ''}>${d ? '✓' : ''}</button>
-      <div class="sp"><div class="qt">${esc(q.title)}${q.target ? ` — ${fmt(q.target)} ${esc(q.unit || '')}` : ''}</div>
-        <small>${L.STAT_NAMES[q.stat] || ''} · +${q.xp} XP${q.raid ? ' · рейд ×3' : ''}${q.id === 'penalty' ? ' · штраф' : ''}${d?.value ? ` · ${d.value}` : ''}</small></div>
-      ${ctl}</div>`;
+    const ctl = needsValue && !d ? `<input type="number" inputmode="decimal" id="v-${esc(q.id)}" placeholder="${q.weigh ? 'кг' : esc(q.target)}" aria-label="${esc(q.title)}"><button data-act="q" data-id="${esc(q.id)}">OK</button>` : '';
+    return `<div class="q ${d ? 'done' : ''} ${q.id === 'penalty' ? 'pen' : ''}">
+      <button class="chk" data-act="q" data-id="${esc(q.id)}" aria-label="${d ? 'Отменить' : 'Выполнить'}: ${esc(q.title)}" ${needsValue && !d ? 'data-needs="1"' : ''}>${d ? CHECK : ''}</button>
+      <div class="sp"><div class="qt">${esc(q.title)}${q.target ? ` <span class="dim">${fmt(q.target)} ${esc(q.unit || '')}</span>` : ''}</div>
+        <small>${L.STAT_NAMES[q.stat] || ''}${q.raid ? ' · <span style="color:var(--c-epic)">РЕЙД ×3</span>' : ''}${q.id === 'penalty' ? ' · <span class="bad">ШТРАФ</span>' : ''}${d?.value ? ` · ${fmt(d.value)}` : ''}${ctl ? ` · +${num(q.xp)} XP` : ''}</small></div>
+      ${ctl || `<span class="xpt">+${num(q.xp)} XP</span>`}</div>`;
   }).join('');
   const doneN = qs.filter(q => day.done[q.id]).length;
   return `
-  <section class="win"><h2>ЕЖЕДНЕВНЫЙ КВЕСТ</h2>
-    <div class="row" style="margin-bottom:6px"><span class="disp">${WD[L.keyToDate(key).getDay()]}, ${key.slice(8)}.${key.slice(5, 7)}</span><span class="sp"></span><span class="tag">${doneN}/${qs.length}</span></div>
-    <p class="note" style="margin:0 0 4px">${day.cleared ? '<span class="ok">Квест пройден. Награда получена.</span>' : `Выполни всё до 04:00 (осталось ${untilReset()}), иначе — штрафная зона.`}</p>
+  <section class="win ${state.penalty && !day.cleared ? 'alert' : ''}"><p class="wt" data-type>ЕЖЕДНЕВНЫЙ КВЕСТ: ПУТЬ К СИЛЕ</p>
+    <div class="row"><span class="disp" style="font-size:18px">${WD[L.keyToDate(key).getDay()]}, ${key.slice(8)}.${key.slice(5, 7)}</span><span class="sp"></span>
+      ${day.cleared ? '<span class="ok disp">ПРОЙДЕН</span>' : `<span class="note">до штрафа</span><span class="timer" id="timer">${untilReset()}</span>`}</div>
+    <div class="prog">${qs.map(q => `<i class="${day.done[q.id] ? 'on' : ''}"></i>`).join('')}</div>
     ${items}
+    <p class="note" style="margin:6px 0 0">${day.cleared ? 'Награда получена. Сундук ждёт в Арсенале.' : `Выполнено ${doneN}/${qs.length}. Пройди всё — бонус XP, сундук и +1 к серии.`}</p>
   </section>
-  <p class="note">Система доверяет тебе. Отмечай только то, что сделал на самом деле — обманывая её, обманываешь себя.</p>`;
+  ${bossBlock(key)}
+  <p class="note">[СИСТЕМА] Отмечай только то, что сделал на самом деле. Обманывая Систему, обманываешь себя.</p>`;
 }
-
-function portalSvg(color) {
-  return `<svg class="portal" viewBox="0 0 200 200" aria-hidden="true">
-    <defs><radialGradient id="pg"><stop offset="0" stop-color="#000"/><stop offset=".55" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="100" cy="100" r="96" fill="url(#pg)"/>
-    <g class="sw" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity=".9">
-      <path d="M100 30a70 70 0 0 1 70 70"/><path d="M100 170a70 70 0 0 1-70-70"/>
-      <path d="M100 52a48 48 0 0 1 48 48" opacity=".6"/><path d="M100 148a48 48 0 0 1-48-48" opacity=".6"/></g>
-    <ellipse cx="100" cy="100" rx="34" ry="40" fill="#020308" stroke="${color}" stroke-width="2"/>
-  </svg>`;
-}
-
+const lootInfo = l => `Скорость ×${l.rate.toFixed(2)} · накоплено ${l.hours.toFixed(1)} из 12 ч`;
 function viewGates(key, now) {
   const gate = L.GATES.find(g => g.id === state.gate) || L.GATES[0];
   const loot = L.pendingLoot(state, now);
   const p = L.power(state, key);
+  const c = RC[gate.id];
   const list = L.GATES.map(g => {
+    const lock = p < g.req;
     const rate = L.gateRate(state, g, key);
-    return `<div class="gate ${g.id === state.gate ? 'cur' : ''}">
-      <div class="r" style="color:${RANK_COLORS[g.id]}">${g.id}</div>
-      <div><div>${esc(g.name.split(': ')[1])}</div><small class="${p >= g.req ? 'dim' : 'bad'}">Нужна сила ${g.req} · ${fmt(g.gold * rate)} ●/ч</small></div>
-      ${g.id === state.gate ? '<span class="tag">здесь</span>' : `<button data-act="gate" data-id="${g.id}">Войти</button>`}</div>`;
+    return `<div class="gate ${g.id === state.gate ? 'cur' : ''} ${lock ? 'lock' : ''}" style="--rc:${RC[g.id]}"><div class="gr">${g.id}</div>
+      <div><b>${esc(g.name.split(': ')[1])}</b><div class="note">${lock ? `<span class="bad">Нужна сила ${g.req} · не хватает ${fmt(g.req - p)}</span>` : `<i class="coin"></i> ${fmt(g.gold * rate)}/ч · <i class="gem"></i> ${fmt(g.mana * rate)}/ч`}</div></div>
+      ${g.id === state.gate ? '<span class="disp" style="color:var(--sys2);font-size:12px">ЗДЕСЬ</span>' : `<button data-act="gate" data-id="${g.id}">${lock ? 'Риск' : 'Войти'}</button>`}</div>`;
   }).join('');
   return `
-  <section class="win"><h2>${esc(gate.name.toUpperCase())}</h2>
-    ${portalSvg(RANK_COLORS[gate.id])}
-    <p style="text-align:center;margin:8px 0 2px">Охотник фармит: <b id="loot"><span class="g">● ${fmt(loot.gold)}</span> <span class="m">◆ ${fmt(loot.mana)}</span></b></p>
-    <p class="note" style="text-align:center;margin:0 0 10px" id="lootinfo">${lootInfo(loot)}</p>
-    <button class="pri" style="width:100%" data-act="collect">Собрать добычу</button>
+  <section class="win" style="padding-top:12px"><p class="wt">${esc(gate.name.toUpperCase())}</p>
+    <div class="arena" style="--arena:radial-gradient(60% 70% at 72% 60%,${c}33,transparent 70%),linear-gradient(180deg,#040814,#0a1428)">
+      <div class="ground"></div><div class="kc" id="kc">УБИТО: 0</div><div class="gn" style="color:${c}">${esc(MOBS[gate.id].n)}</div>
+      <div class="fighter" id="fighter">${hunterSvg(false)}</div>
+      <div class="mobhp"><i id="mobhp" style="width:100%"></i></div>
+      <div class="mob" id="mob">${mobSvg(gate.id)}</div>
+    </div>
+    <div class="row" style="justify-content:center;font:20px 'Russo One'" id="loot"><span class="g"><i class="coin"></i> ${fmt(loot.gold)}</span><span class="m"><i class="gem"></i> ${fmt(loot.mana)}</span></div>
+    <p class="note" style="text-align:center;margin:2px 0 10px" id="lootinfo">${lootInfo(loot)}</p>
+    <button class="cta gold" style="width:100%" data-act="collect" id="collect">СОБРАТЬ ДОБЫЧУ</button>
   </section>
-  <section class="win"><h2>ВРАТА</h2>${list}
-    <p class="note">Сильнее, чем нужно — фарм до ×1.5. Слабее — только 25% и риск. Вне приложения копится максимум 12 часов: заходи собирать.</p></section>`;
+  <section class="win"><p class="wt">ВРАТА · ТВОЯ СИЛА ${fmt(p)}</p>${list}
+    <p class="note" style="margin:4px 0 0">Сила выше нужной — фарм до ×1.5. Ниже — только 25%. Каждая тень даёт +10%. Вне игры добыча копится до 12 часов.</p></section>`;
 }
-const lootInfo = l => `Скорость ×${l.rate.toFixed(2)} · накоплено за ${l.hours.toFixed(1)} из 12 ч`;
-
-function viewGear() {
-  const slots = Object.keys(L.GEAR_NAMES).map(slot => {
-    const lvl = state.gear[slot], c = L.gearCost(lvl);
-    const can = state.gold >= c.gold && state.mana >= c.mana;
-    return `<div class="stat"><div><div>${L.GEAR_NAMES[slot]} <span class="tag">ур. ${lvl}</span></div>
-      <small class="dim">+${lvl * 5} к силе · улучшение: <span class="g">● ${fmt(c.gold)}</span> <span class="m">◆ ${fmt(c.mana)}</span></small></div>
-      <span></span><button data-act="up" data-slot="${slot}" ${can ? '' : 'disabled'}>Улучшить</button></div>`;
+function viewArsenal() {
+  const chests = state.chests.map(c => `<button class="chest" style="--rc:${RAR[c.rarity]}" data-act="open" data-id="${esc(c.id)}">${chestSvg(c.rarity)}<b style="color:${RAR[c.rarity]}">${esc(L.RARITY_NAMES[c.rarity])}</b>Открыть</button>`).join('');
+  const GI = { weapon: '<path d="M4 20 18 6l2-2M14 6l4 4M6 14l4 4" stroke="#8fd8ff" stroke-width="2" fill="none"/>', armor: '<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z" stroke="#8fd8ff" stroke-width="2" fill="none"/>', acc: '<circle cx="12" cy="14" r="5" stroke="#8fd8ff" stroke-width="2" fill="none"/><path d="M8 3l4 6 4-6" stroke="#8fd8ff" stroke-width="2" fill="none"/>' };
+  const gear = Object.keys(L.GEAR_NAMES).map(slot => {
+    const lvl = state.gear[slot], c = L.gearCost(lvl), can = state.gold >= c.gold && state.mana >= c.mana;
+    return `<div class="item"><div class="ico"><svg viewBox="0 0 24 24">${GI[slot]}</svg></div>
+      <div><b>${L.GEAR_NAMES[slot]} +${num(lvl)}</b><div class="note">Сила +${num(lvl) * 5} · <i class="coin"></i> ${fmt(c.gold)} <i class="gem"></i> ${fmt(c.mana)}</div></div>
+      <button data-act="up" data-slot="${slot}" ${can ? 'class="cta"' : 'disabled'}>Улучшить</button></div>`;
   }).join('');
-  return `<section class="win"><h2>СНАРЯЖЕНИЕ</h2>${slots}
-    <p class="note">Каждый уровень снаряжения: +5 к силе. Золото — за задания и Врата, камни маны — из Врат и рейдов БЖЖ.</p></section>
-    <section class="win"><h2>СКОРО</h2><p class="note" style="margin:0">Тень-армия за серии 7/14/30/60 дней, еженедельный босс и магазин наград (час PS5 за золото) — в следующем обновлении.</p></section>`;
+  const sh = L.SHADOW_LIST.map(x => `<div class="${state.best >= x.days ? '' : 'off'}">${SHADOW}<br>${esc(x.name)}<br><span class="note">${state.best >= x.days ? '+10% фарм' : `серия ${x.days}`}</span></div>`).join('');
+  const ps = L.SHOP.ps5;
+  return `
+  <section class="win"><p class="wt">СУНДУКИ</p>${state.chests.length ? `<div class="chests">${chests}</div>` : '<p class="note" style="margin:0">Сундук выдаётся за каждый пройденный ежедневный квест и за победу над боссом. Чем длиннее серия, тем выше шанс на редкий.</p>'}</section>
+  <section class="win"><p class="wt">ТЕНЬ-АРМИЯ</p><div class="shadows">${sh}</div>
+    <p class="note" style="margin:8px 0 0">Тени присоединяются за лучшую серию дней и навсегда ускоряют фарм.</p></section>
+  <section class="win"><p class="wt">СНАРЯЖЕНИЕ</p>${gear}</section>
+  <section class="win"><p class="wt">МАГАЗИН СИСТЕМЫ</p>
+    <div class="item"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#8fd8ff" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg></div>
+      <div><b>${esc(ps.name)}</b><div class="note">Заслуженный отдых. Куплено: ${num(state.shop.ps5)}</div></div>
+      <button data-act="buy" data-item="ps5" ${state.gold >= ps.price ? 'class="cta gold"' : 'disabled'}><i class="coin"></i> ${ps.price}</button></div>
+    <p class="note" style="margin:6px 0 0">Купил — играй час с чистой совестью. Не хватает золота — значит, сначала квесты.</p></section>`;
 }
-
 function weightChart() {
   const w = state.weights.slice(-20);
-  if (w.length < 2) return `<p class="note">${w.length ? `Последний вес: <b>${w[0].kg} кг</b>. ` : ''}График появится после двух взвешиваний (квест по понедельникам).</p>`;
+  if (w.length < 2) return `<p class="note" style="margin:0">${w.length ? `Последний вес: <b>${num(w[0].kg)} кг</b>. ` : ''}График появится после двух взвешиваний (квест по понедельникам).</p>`;
   const min = Math.min(...w.map(x => x.kg)) - 1, max = Math.max(...w.map(x => x.kg)) + 1;
-  const X = i => 10 + i * (280 / (w.length - 1)), Y = kg => 10 + (max - kg) / (max - min) * 140;
+  const X = i => 10 + i * (280 / (w.length - 1)), Y = kg => 10 + (max - kg) / (max - min) * 130;
   const pts = w.map((x, i) => `${X(i).toFixed(1)},${Y(x.kg).toFixed(1)}`).join(' ');
   const first = w[0].kg, last = w[w.length - 1].kg, diff = Math.round((last - first) * 10) / 10;
-  return `<p style="margin:0 0 6px"><b class="disp">${last} кг</b> <span class="${diff <= 0 ? 'ok' : 'bad'}">${diff > 0 ? '+' : ''}${diff} кг</span> <span class="dim">с ${w[0].key.slice(8)}.${w[0].key.slice(5, 7)}</span></p>
-    <svg class="chart" viewBox="0 0 300 160" preserveAspectRatio="none" role="img" aria-label="График веса">
-      <polyline points="${pts}" fill="none" stroke="#4fb3ff" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
-      ${w.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.kg)}" r="3" fill="#7fd0ff"/>`).join('')}
-    </svg>`;
+  return `<div class="row"><span class="big" style="font-size:32px">${num(last)}</span><span>кг</span><span class="${diff <= 0 ? 'ok' : 'bad'} disp">${diff > 0 ? '+' : ''}${num(diff)}</span></div>
+    <svg class="chart" viewBox="0 0 300 150" preserveAspectRatio="none" role="img" aria-label="График веса"><polygon points="10,150 ${pts} 290,150" fill="rgba(63,169,255,.12)"/>
+      <polyline points="${pts}" fill="none" stroke="#8fd8ff" stroke-width="2.5" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px #3fa9ff)"/></svg>`;
 }
-
-function viewProgress(key) {
+function viewChron(key) {
   const cells = [];
-  let k = key;
-  for (let i = 0; i < 28; i++) { cells.unshift(k); const d = L.keyToDate(k); d.setDate(d.getDate() - 1); k = L.dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)); }
-  const cal = cells.map(c => {
-    const d = state.days[c];
-    const cls = d?.cleared ? 'c' : (c < key && c >= state.startedAt ? 'x' : '');
-    return `<span class="${cls} ${c === key ? 't' : ''}">${Number(c.slice(8))}</span>`;
-  }).join('');
-  const cleared = Object.values(state.days).filter(d => d.cleared).length;
-  return `<section class="win"><h2>ВЕС</h2>${weightChart()}</section>
-    <section class="win"><h2>ПОСЛЕДНИЕ 28 ДНЕЙ</h2><div class="cal">${cal}</div>
-      <p class="note">Зелёный — квест пройден, красный — пропуск. Всего пройдено дней: <b>${cleared}</b>. Лучшая серия: <b>${state.best}</b>.</p></section>`;
+  const d = L.keyToDate(key);
+  for (let i = 0; i < 28; i++) { cells.unshift(L.dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12))); d.setDate(d.getDate() - 1); }
+  const cal = cells.map(c => `<span class="${state.days[c]?.cleared ? 'c' : (c < key && c >= state.startedAt ? 'x' : '')} ${c === key ? 't' : ''}">${Number(c.slice(8))}</span>`).join('');
+  const tl = L.titles(state).map(t => `<div class="${t.got ? '' : 'off'}"><b>${esc(t.name)}</b><span class="note">${esc(t.desc)}</span></div>`).join('');
+  return `<section class="win"><p class="wt">ТЕЛО · ВЕС</p>${weightChart()}</section>
+    <section class="win"><p class="wt">28 ДНЕЙ</p><div class="cal">${cal}</div>
+      <p class="note" style="margin:8px 0 0">Пройдено дней: <b>${num(state.counts.clears)}</b> · Лучшая серия: <b>${num(state.best)}</b> · Рейдов БЖЖ: <b>${num(state.counts.raids)}</b> · Боссов: <b>${num(state.counts.bosses)}</b></p></section>
+    <section class="win"><p class="wt">ТИТУЛЫ</p><div class="titles">${tl}</div></section>`;
 }
-
 function viewSettings() {
   const statOpts = sel => L.STATS.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${L.STAT_NAMES[k]}</option>`).join('');
   const tpls = state.templates.map((t, i) => `<div class="tpl">
       <input class="full" id="t-title-${i}" value="${esc(t.title)}" aria-label="Название задания">
       <select id="t-stat-${i}" aria-label="Характеристика">${statOpts(t.stat)}</select>
-      <input type="number" id="t-xp-${i}" value="${t.xp}" aria-label="XP" min="5" max="500">
-      <input type="number" id="t-target-${i}" value="${t.target || ''}" placeholder="цель" aria-label="Цель-число">
+      <input type="number" id="t-xp-${i}" value="${num(t.xp)}" aria-label="XP" min="5" max="500">
+      <input type="number" id="t-target-${i}" value="${t.target ? num(t.target) : ''}" placeholder="цель" aria-label="Цель-число">
       <label class="full row note"><input type="checkbox" id="t-opt-${i}" ${t.optional ? 'checked' : ''} style="min-height:auto"> необязательное ${t.raid ? '· рейд (только в дни БЖЖ)' : ''}
         <span class="sp"></span><button data-act="tdel" data-i="${i}">Удалить</button></label></div>`).join('');
   const days = [1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" data-bjj="${d}" ${state.bjjDays.includes(d) ? 'checked' : ''} style="min-height:auto">${WD[d]}</label>`).join('');
-  return `<section class="win"><h2>ДНИ БЖЖ</h2><div class="days">${days}</div>
-      <p class="note">В эти дни появляется рейд «Тренировка БЖЖ», и он обязателен.</p></section>
-    <section class="win"><h2>ШАБЛОНЫ ЗАДАНИЙ</h2>${tpls}
-      <div class="row" style="margin-top:10px"><button data-act="tadd">+ Задание</button><span class="sp"></span><button class="pri" data-act="tsave">Сохранить</button></div>
-      <p class="note">Начни с малого. Когда серия держится неделю — подними цель.</p></section>
-    <section class="win"><h2>РЕЗЕРВНАЯ КОПИЯ</h2>
-      <p class="note" style="margin-top:0">Прогресс сохраняется автоматически. Копия — на всякий случай.</p>
-      <div class="row"><button data-act="copy">Скопировать данные</button></div>
+  return `<section class="win"><p class="wt">ЗВУК</p><label class="sw"><input type="checkbox" id="snd" ${sound ? 'checked' : ''} style="min-height:auto"> Звуки Системы</label></section>
+    <section class="win"><p class="wt">ДНИ БЖЖ</p><div class="days">${days}</div><p class="note">В эти дни появляется обязательный рейд «Тренировка БЖЖ».</p></section>
+    <section class="win"><p class="wt">ШАБЛОНЫ ЗАДАНИЙ</p>${tpls}
+      <div class="row" style="margin-top:10px"><button data-act="tadd">+ Задание</button><span class="sp"></span><button class="cta" data-act="tsave">Сохранить</button></div>
+      <p class="note">Начни с малого. Держится серия неделю — подними цель.</p></section>
+    <section class="win"><p class="wt">РЕЗЕРВНАЯ КОПИЯ</p><p class="note" style="margin-top:0">Прогресс сохраняется автоматически. Копия — на всякий случай.</p>
+      <button data-act="copy">Скопировать данные</button>
       <textarea id="imp" placeholder="Вставь сюда скопированные данные" aria-label="Данные для восстановления" style="margin-top:10px"></textarea>
-      <div class="row" style="margin-top:8px"><button data-act="import">Восстановить</button><span class="sp"></span>
-        <button data-act="reset" class="${resetArm ? 'bad' : ''}">${resetArm ? 'Точно? Нажми ещё раз' : 'Начать заново'}</button></div></section>`;
+      <div class="row" style="margin-top:8px"><button data-act="import">Восстановить</button><span class="sp"></span><button data-act="reset" class="${resetArm ? 'bad' : ''}">${resetArm ? 'Точно? Нажми ещё раз' : 'Начать заново'}</button></div></section>`;
+}
+
+// ---------- Бой во Вратах (визуальный) ----------
+let battle = null;
+function stopBattle() { if (battle) { clearInterval(battle); battle = null; } }
+function startBattle(key) {
+  stopBattle();
+  if (reduce) return;
+  const gate = L.GATES.find(g => g.id === state.gate) || L.GATES[0];
+  const p = L.power(state, key);
+  const maxHp = gate.req * 6;
+  let hp = maxHp, kills = 0;
+  battle = setInterval(() => {
+    const f = $('#fighter'), m = $('#mob'), bar = $('#mobhp'), arena = document.querySelector('.arena');
+    if (!f || !m || !arena) { stopBattle(); return; }
+    f.classList.remove('atk'); void f.offsetWidth; f.classList.add('atk');
+    const crit = Math.random() < 0.15;
+    const dmg = Math.max(1, Math.round(p * (0.8 + Math.random() * 0.5) * (crit ? 2 : 1)));
+    setTimeout(() => {
+      if (!m.isConnected) return;
+      hp -= dmg;
+      m.classList.remove('hit', 'spawn'); void m.offsetWidth; m.classList.add('hit');
+      const t = document.createElement('div');
+      t.className = 'dmg' + (crit ? ' crit' : ''); t.textContent = (crit ? 'КРИТ ' : '') + dmg;
+      t.style.right = (8 + Math.random() * 18) + '%'; t.style.bottom = (110 + Math.random() * 40) + 'px';
+      arena.append(t); setTimeout(() => t.remove(), 900);
+      const sl = document.createElement('div');
+      sl.className = 'slash'; sl.innerHTML = '<svg viewBox="0 0 90 90"><path d="M10 80 80 10" stroke="#bff0ff" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 0 8px #3fa9ff)"/></svg>';
+      arena.append(sl); setTimeout(() => sl.remove(), 300);
+      if (hp <= 0) {
+        kills++; $('#kc').textContent = 'УБИТО: ' + kills;
+        m.classList.add('dead'); sparks(m, '#ffcc4d', 10);
+        setTimeout(() => { if (!m.isConnected) return; hp = maxHp; m.classList.remove('dead', 'hit'); void m.offsetWidth; m.classList.add('spawn'); bar.style.width = '100%'; }, 500);
+      }
+      bar.style.width = Math.max(0, hp / maxHp * 100) + '%';
+    }, 150);
+  }, p >= gate.req ? 1100 : 2000);
 }
 
 function render() {
   const now = new Date(), key = L.dayKey(now);
-  header();
-  const v = { status: () => viewStatus(key), quests: () => viewQuests(key), gates: () => viewGates(key, now), gear: viewGear, progress: () => viewProgress(key), settings: viewSettings }[tab];
+  stopBattle();
+  hud();
+  const v = { hunter: () => viewHunter(key), quests: () => viewQuests(key), gates: () => viewGates(key, now), arsenal: viewArsenal, chron: () => viewChron(key), settings: viewSettings }[tab];
   $('#view').innerHTML = v();
   for (const b of document.querySelectorAll('nav button')) {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
+  const qs = L.questsForDay(state, key), day = state.days[key] || { done: {} };
+  const left = qs.filter(q => !day.done[q.id]).length;
+  $('#dq').hidden = !left; $('#dq').textContent = left;
+  $('#dc').hidden = !state.chests.length; $('#dc').textContent = state.chests.length;
+  if (tab === 'gates') startBattle(key);
 }
+function typeTitle() {
+  const typed = document.querySelector('[data-type]');
+  if (!typed || reduce) return;
+  const full = typed.textContent; typed.textContent = '';
+  let i = 0;
+  const t = setInterval(() => { typed.textContent = full.slice(0, ++i); if (i >= full.length || !typed.isConnected) clearInterval(t); }, 28);
+}
+function go(t) { tab = t; history.replaceState(null, '', '#' + tab); resetArm = false; importArm = false; render(); typeTitle(); scrollTo(0, 0); }
 
-function commit(r) { if (r.state !== state) { state = r.state; save(); } announce(r.events || []); render(); }
+function commit(r, srcSel) {
+  if (r.state !== state) { state = r.state; save(); }
+  render();
+  announce(r.events || [], srcSel && document.querySelector(srcSel));
+}
 
 // ---------- Действия ----------
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('button');
   if (!b) return;
   const now = new Date(), key = L.dayKey(now);
-  if (b.dataset.tab) { tab = b.dataset.tab; history.replaceState(null, '', '#' + tab); resetArm = false; render(); scrollTo(0, 0); return; }
   const act = b.dataset.act;
+  if (act === 'ovclose') { const g = b.dataset.go; closeOverlay(); if (g && !queue.length) go(g); return; }
+  if (act === 'wbcollect') {
+    const r = L.collect(state, now);
+    fly(b, '#pg', 'coin', 8); SFX.coin();
+    state = r.state; save(); closeOverlay(); render(); return;
+  }
+  if (b.dataset.tab) { go(b.dataset.tab); return; }
   if (act === 'q') {
     const id = b.dataset.id, inp = document.getElementById('v-' + id);
     if (b.dataset.needs && inp && !inp.value) { inp.focus(); return; }
-    commit(L.toggleQuest(state, key, id, now, inp ? inp.value.replace(',', '.') : undefined));
+    commit(L.toggleQuest(state, key, id, now, inp ? inp.value.replace(',', '.') : undefined), `.chk[data-id="${CSS.escape(id)}"]`);
   }
-  if (act === 'alloc') commit(L.allocate(state, b.dataset.stat));
+  if (act === 'alloc') { const r = L.allocate(state, b.dataset.stat); if (r.ok) SFX.quest(); commit(r); }
   if (act === 'collect') {
     const r = L.collect(state, now);
+    fly($('#collect'), '#pg', 'coin', Math.min(12, 3 + Math.floor(r.loot.gold / 20)));
+    SFX.coin();
     commit(r);
-    toast('Добыча собрана', `+${fmt(r.loot.gold)} золота, +${fmt(r.loot.mana)} маны`);
+    toast('Добыча собрана', `+${fmt(r.loot.gold)} золота · +${fmt(r.loot.mana)} маны`);
   }
   if (act === 'gate') commit(L.setGate(state, b.dataset.id, now));
-  if (act === 'up') { const r = L.upgradeGear(state, b.dataset.slot); commit(r); if (r.ok) toast('Снаряжение улучшено', `${L.GEAR_NAMES[b.dataset.slot]}: ур. ${r.state.gear[b.dataset.slot]}`); }
+  if (act === 'up') { const r = L.upgradeGear(state, b.dataset.slot); if (r.ok) { SFX.level(); toast('Снаряжение усилено', `${L.GEAR_NAMES[b.dataset.slot]} +${r.state.gear[b.dataset.slot]}`); } commit(r); }
+  if (act === 'open') {
+    const c = state.chests.find(x => x.id === b.dataset.id);
+    const r = L.openChest(state, b.dataset.id);
+    if (!c || !r.ok) return;
+    state = r.state; save(); render();
+    SFX.chest();
+    const col = RAR[c.rarity];
+    const rays = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M100 100L${(100 + Math.cos(a) * 100).toFixed(1)} ${(100 + Math.sin(a) * 100).toFixed(1)}L${(100 + Math.cos(a + 0.14) * 100).toFixed(1)} ${(100 + Math.sin(a + 0.14) * 100).toFixed(1)}z" fill="${col}" opacity=".28"/>`; }).join('');
+    overlay(`<p class="wt" style="justify-content:center">${esc(L.RARITY_NAMES[c.rarity]).toUpperCase()} СУНДУК</p>
+      <div style="position:relative"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><g class="ray">${rays}</g></svg>
+        <div class="chest-big" style="position:absolute;inset:0;display:grid;place-items:center">${chestSvg(c.rarity, 110)}</div></div>
+      <p class="reveal" style="--rc:${col}"><i class="coin"></i> +${fmt(r.loot.gold)} &nbsp; <i class="gem"></i> +${fmt(r.loot.mana)}</p>
+      <button class="cta ${c.rarity === 'legendary' ? 'gold' : ''}" data-act="ovclose" style="width:100%">Забрать</button>`);
+  }
+  if (act === 'buy') { const r = L.buy(state, b.dataset.item); if (r.ok) { SFX.coin(); toast('Покупка', 'Час PS5 заслужен. Приятной игры!'); } commit(r); }
   if (act === 'tadd') { readTemplates(); state.templates.push({ id: 't' + Date.now().toString(36), title: 'Новое задание', stat: 'str', xp: 20 }); save(); render(); }
   if (act === 'tdel') { readTemplates(); state.templates.splice(Number(b.dataset.i), 1); save(); render(); }
   if (act === 'tsave') { readTemplates(); save(); render(); toast('Сохранено', 'Задания обновлены.'); }
@@ -405,7 +735,7 @@ document.addEventListener('click', async ev => {
   if (act === 'import') {
     const s = L.importState($('#imp').value.trim());
     if (!s) { toast('Ошибка', 'Это не похоже на данные Системы.'); return; }
-    if ((s.totalXp < state.totalXp) && !importArm) { importArm = true; toast('Внимание', `В копии уровень ${s.level}, сейчас ${state.level}. Нажми «Восстановить» ещё раз, чтобы заменить.`); return; }
+    if (s.totalXp < state.totalXp && !importArm) { importArm = true; toast('Внимание', `В копии уровень ${s.level}, сейчас ${state.level}. Нажми «Восстановить» ещё раз.`); return; }
     importArm = false;
     s.rev = Math.max(s.rev || 0, state.rev || 0);
     state = s; save(); tick(); render(); toast('Восстановлено', `Уровень ${state.level}.`);
@@ -416,14 +746,16 @@ document.addEventListener('click', async ev => {
   }
 });
 document.addEventListener('change', ev => {
+  if (ev.target.id === 'snd') { sound = ev.target.checked; try { localStorage.setItem('hs-sound', sound ? '1' : '0'); } catch {} return; }
   const d = ev.target.dataset?.bjj;
   if (d === undefined) return;
   const n = Number(d);
   state.bjjDays = ev.target.checked ? [...new Set([...state.bjjDays, n])] : state.bjjDays.filter(x => x !== n);
-  save(); header();
+  save();
 });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.id?.startsWith('v-')) ev.target.nextElementSibling?.click();
+  if (ev.key === 'Escape' && queue.length) closeOverlay();
 });
 function readTemplates() {
   state.templates = state.templates.map((t, i) => {
@@ -436,20 +768,40 @@ function readTemplates() {
   });
 }
 
+// ---------- «Пока тебя не было» ----------
+function welcomeBack() {
+  if (queue.length) return;
+  const loot = L.pendingLoot(state, new Date());
+  if (loot.hours < 0.25) return;
+  const gate = L.GATES.find(g => g.id === state.gate) || L.GATES[0];
+  overlay(`<p class="wt" style="justify-content:center">ПОКА ТЕБЯ НЕ БЫЛО</p>
+    <div class="big" style="margin:6px 0">${fmt(loot.kills)}</div><p style="margin:0">монстров убито во Вратах ${esc(gate.id)}<br><span class="note">за ${loot.hours.toFixed(1)} ч</span></p>
+    <p class="reveal" style="--rc:var(--gold)"><i class="coin"></i> ${fmt(loot.gold)} &nbsp; <i class="gem"></i> ${fmt(loot.mana)}</p>
+    ${loot.hours >= 12 ? '<p class="note bad">Добыча упёрлась в лимит 12 ч — заходи чаще.</p>' : ''}
+    <button class="cta gold" data-act="wbcollect" style="width:100%">Забрать добычу</button>`);
+}
+
 // ---------- Запуск ----------
 tick();
 render();
-if (fresh) setTimeout(() => toast('Пробуждение', 'Ты стал Игроком. Выполняй ежедневные квесты, чтобы стать сильнее.'), 400);
+typeTitle();
+if (fresh) overlay(`<div class="pillar"></div><p class="wt" style="justify-content:center">УВЕДОМЛЕНИЕ</p>
+  <div class="lvup" style="font-size:30px">ПРОБУЖДЕНИЕ</div>
+  <p>Ты выбран Игроком. Каждый день Система даёт задания. Выполняй их в реальной жизни, и твой охотник станет сильнее.</p>
+  <p class="note">Не выполнишь до 04:00 — штрафная зона.</p>
+  <button class="cta" data-act="ovclose" data-go="quests" style="width:100%">ПРИНЯТЬ</button>`);
+else welcomeBack();
 setInterval(() => {
   const now = new Date();
   if (L.dayKey(now) !== state.lastDay) { tick(); render(); return; }
-  if (tab === 'gates' && document.getElementById('loot')) {
+  const tm = $('#timer'); if (tm) tm.textContent = untilReset();
+  if (tab === 'gates' && $('#loot')) {
     const l = L.pendingLoot(state, now);
-    $('#loot').innerHTML = `<span class="g">● ${fmt(l.gold)}</span> <span class="m">◆ ${fmt(l.mana)}</span>`;
+    $('#loot').innerHTML = `<span class="g"><i class="coin"></i> ${fmt(l.gold)}</span><span class="m"><i class="gem"></i> ${fmt(l.mana)}</span>`;
     $('#lootinfo').textContent = lootInfo(l);
   }
 }, 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); render(); welcomeBack(); } else stopBattle(); });
 initDb();
 setTimeout(() => { if (!dbRef) initDb(); }, 2000);
 }
