@@ -130,7 +130,8 @@ export function createArena(canvas, opts) {
     hero.x0 = hero.x = W * 0.24;
     mob.x0 = mob.x = W * 0.72;
     if (heroImg) {
-      const h = H * 0.7, w = h * heroImg.naturalWidth / heroImg.naturalHeight;
+      const ar = heroImg.naturalWidth / heroImg.naturalHeight;
+      const h = Math.min(H * 0.7, W * 0.34 / ar), w = h * ar;
       S.hero = makeSprite(heroImg, w, h, dpr, 'rgba(63,169,255,.65)');
       S.heroW = tinted(S.hero, '#ffffff');
       S.heroG = tinted(S.hero, '#5fc8ff');
@@ -531,12 +532,12 @@ export function createArena(canvas, opts) {
     ctx.textAlign = 'left'; ctx.fillStyle = '#8aa0c8'; ctx.fillText('УБИТО: ' + kills, 10, 18);
     ctx.textAlign = 'right'; ctx.fillStyle = color; ctx.fillText(opts.name || '', W - 10, 18);
     // кнопка навыка
-    const cx = W - 30, cy = H - 30, k = 1 - skillCd / 4;
-    ctx.beginPath(); ctx.arc(cx, cy, 19, 0, TAU); ctx.fillStyle = 'rgba(5,12,26,.8)'; ctx.fill();
+    const cx = W - 32, cy = H - 32, k = 1 - skillCd / 4;
+    ctx.beginPath(); ctx.arc(cx, cy, 23, 0, TAU); ctx.fillStyle = 'rgba(5,12,26,.8)'; ctx.fill();
     ctx.strokeStyle = 'rgba(63,169,255,.3)'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy, 19, -Math.PI / 2, -Math.PI / 2 + TAU * k);
+    ctx.beginPath(); ctx.arc(cx, cy, 23, -Math.PI / 2, -Math.PI / 2 + TAU * k);
     ctx.strokeStyle = k >= 1 ? '#8fe3ff' : '#3fa9ff'; ctx.shadowColor = '#3fa9ff'; ctx.shadowBlur = k >= 1 ? 10 + 6 * Math.sin(T * 5) : 0; ctx.stroke(); ctx.shadowBlur = 0;
-    ctx.textAlign = 'center'; ctx.font = '10px "Russo One", sans-serif'; ctx.fillStyle = k >= 1 ? '#e6f6ff' : '#6f84a8';
+    ctx.textAlign = 'center'; ctx.font = '9px "Russo One", sans-serif'; ctx.fillStyle = k >= 1 ? '#e6f6ff' : '#6f84a8';
     ctx.fillText('НАВЫК', cx, cy + 4);
   }
 
@@ -551,7 +552,7 @@ export function createArena(canvas, opts) {
     const r = canvas.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
     if (skillCd > 0) return;
-    if (x > W * 0.5 || y > H * 0.5 || Math.hypot(x - (W - 30), y - (H - 30)) < 40) {
+    if (x > W * 0.5 || y > H * 0.5 || Math.hypot(x - (W - 32), y - (H - 32)) < 44) {
       skillCd = 4; tapped = true;
       if (hero.st === 'idle') hero.tm = 0;
     }
